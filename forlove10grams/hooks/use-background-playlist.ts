@@ -71,8 +71,10 @@ export function useBackgroundPlaylist({
   const activePageIdRef = useRef(activePageId)
   const pagesRef = useRef(pages)
 
-  activePageIdRef.current = activePageId
-  pagesRef.current = pages
+  useEffect(() => {
+    activePageIdRef.current = activePageId
+    pagesRef.current = pages
+  }, [activePageId, pages])
 
   function startPlayback() {
     startedRef.current = true

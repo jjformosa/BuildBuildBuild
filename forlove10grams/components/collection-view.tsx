@@ -21,6 +21,18 @@ export function CollectionView({
   collectionName: string
   onDeleted: () => void
 }) {
+  return <CollectionViewContent key={`${collectionId}:${collectionName}`} collectionId={collectionId} collectionName={collectionName} onDeleted={onDeleted} />
+}
+
+function CollectionViewContent({
+  collectionId,
+  collectionName,
+  onDeleted,
+}: {
+  collectionId: string
+  collectionName: string
+  onDeleted: () => void
+}) {
   const [items, setItems] = useState<Item[] | null>(null)
   const [name, setName] = useState(collectionName)
   const [renaming, setRenaming] = useState(false)
@@ -28,14 +40,11 @@ export function CollectionView({
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    setItems(null)
-    setName(collectionName)
-    setRenameValue(collectionName)
     fetch(`/api/collections/${collectionId}`)
       .then((r) => (r.ok ? r.json() : []))
       .then((data: Item[]) => setItems(data))
       .catch(() => setItems([]))
-  }, [collectionId, collectionName])
+  }, [collectionId])
 
   async function persistOrder(next: Item[]) {
     setItems(next)
