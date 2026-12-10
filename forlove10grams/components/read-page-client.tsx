@@ -170,16 +170,10 @@ export function ReadPageClient({
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => {
-    const el = scrollContainerRef.current
-    if (!el) return
-    setIsScrollable(el.scrollHeight > el.clientHeight + 4)
-  }, [pages])
-
   // Scroll-aware header: hide on down, show on up, restore after 2s idle
   useEffect(() => {
     if (!isScrollable) {
-      setHeaderHidden(false)
+      queueMicrotask(() => setHeaderHidden(false))
       return
     }
     const el = scrollContainerRef.current
@@ -239,7 +233,7 @@ export function ReadPageClient({
         {/* ── Mobile sticky header (md:hidden) ─────────────────────────────── */}
         <div
           className={`md:hidden sticky top-0 z-20 border-b border-border bg-background/92 backdrop-blur-sm transition-transform duration-200 ease-out ${
-            headerHidden ? '-translate-y-full' : 'translate-y-0'
+            headerHidden && isScrollable ? '-translate-y-full' : 'translate-y-0'
           }`}
         >
           <div className="relative flex h-11 items-center px-1">

@@ -35,7 +35,7 @@ export function ReaderList({
 
   useEffect(() => {
     if (shareStatus !== 'shared') return
-    fetchReaders()
+    queueMicrotask(() => { void fetchReaders() })
   }, [shareStatus, fetchReaders])
 
   if (shareStatus !== 'shared') return null

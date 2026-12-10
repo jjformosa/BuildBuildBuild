@@ -4,7 +4,6 @@ import { mongodbCertPath } from './cert'
 const MONGODB_URI = process.env.MONGODB_URI!
 
 declare global {
-  // eslint-disable-next-line no-var
   var _mongoose: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null }
 }
 

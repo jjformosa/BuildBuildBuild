@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, type RefObject } from 'react'
+import { useState, useRef, useEffect, useSyncExternalStore, type RefObject } from 'react'
 import dynamic from 'next/dynamic'
 import {
   DndContext,
@@ -27,6 +27,20 @@ import { AUDIO_ENABLED } from '@/lib/features'
 import type { QuickCaptureMode } from '@/lib/quick-capture'
 
 import { getCommands, getExtraCommands } from '@uiw/react-md-editor'
+
+function subscribeMobile(notify: () => void) {
+  const mq = window.matchMedia('(max-width: 767px)')
+  mq.addEventListener('change', notify)
+  return () => mq.removeEventListener('change', notify)
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia('(max-width: 767px)').matches
+}
+
+function getServerMobileSnapshot() {
+  return false
+}
 
 const MDEditor = dynamic(() => import('@uiw/react-md-editor'), { ssr: false })
 
@@ -148,7 +162,7 @@ export function BookEditorClient({
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'unsaved'>('saved')
   const [addingType, setAddingType] = useState<'carousel' | 'video' | 'audio' | null>(null)
   const [showTagModal, setShowTagModal] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
+  const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const quickHandledRef = useRef(false)
   const editorSectionRef = useRef<HTMLDivElement | null>(null)
@@ -156,14 +170,6 @@ export function BookEditorClient({
   const [quickHighlight, setQuickHighlight] = useState<'editor' | 'media' | null>(null)
 
   const selectedPage = pages.find((p) => p._id === selectedId) ?? null
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)')
-    setIsMobile(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
 
   useEffect(() => {
     if (!quickMode || !selectedPage || quickHandledRef.current) return

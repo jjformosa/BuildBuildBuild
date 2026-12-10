@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: parsed.error.issues }, { status: 400 })
   }
 
-  const { bookId, pageId, fileType, contentType, index = 0 } = parsed.data
+  const { bookId, pageId, fileType, contentType } = parsed.data
   if (fileType === 'audio' && !AUDIO_ENABLED) {
     return Response.json({ error: 'Audio uploads are disabled' }, { status: 400 })
   }
