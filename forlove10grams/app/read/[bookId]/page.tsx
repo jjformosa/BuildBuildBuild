@@ -102,6 +102,7 @@ export default async function ReadBookPage({
       bookId={bookId}
       bookTitle={book.title}
       initialPages={initialPages}
+      allPageIds={pageIds}
       totalCount={totalCount}
       viewerNickname={viewerNickname}
       viewerMyNickname={viewerMyNickname}

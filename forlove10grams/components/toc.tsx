@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { MusicToggleButton } from '@/components/music-toggle-button'
+import { chapterTitle } from '@/lib/chapter-title'
+import styles from './toc-story.module.css'
 
 export type TocPage = {
   _id: string
@@ -20,11 +22,12 @@ type Props = {
   isPlaylistPlaying?: boolean
   isPlaylistReady?: boolean
   onTogglePlaylist?: () => void
+  storyTitle?: string
 }
 
 export function Toc({
   pages, readPageIds, activePageId, onJumpTo, mobileOpen: externalOpen, onMobileOpenChange,
-  isPlaylistPlaying, isPlaylistReady, onTogglePlaylist,
+  isPlaylistPlaying, isPlaylistReady, onTogglePlaylist, storyTitle,
 }: Props) {
   const [internalOpen, setInternalOpen] = useState(false)
   const [jumpingTo, setJumpingTo] = useState<string | null>(null)
@@ -69,6 +72,7 @@ export function Toc({
 
   function pageIcon(page: TocPage, isRead: boolean, isActive: boolean, isJumping: boolean, forDesktop: boolean) {
     if (isJumping) return <span className="text-muted-foreground text-[10px] animate-spin">◌</span>
+    if (storyTitle) return <span className={styles.storyIndex}>{String(page.index + 1).padStart(2, '0')}</span>
     if (forDesktop && isActive) {
       return <span className="text-primary text-[10px] font-bold">►</span>
     }
@@ -92,13 +96,13 @@ export function Toc({
           const isRead = readSet.has(page._id)
           const isActive = forDesktop && activePageId === page._id
           const isJumping = jumpingTo === page._id
-          const firstLine = page.content.trim().split('\n')[0].replace(/^#+\s*/, '').slice(0, 38)
-          const label = firstLine || `第 ${page.index + 1} 頁`
+          const label = storyTitle ? chapterTitle(page.content, page.index + 1) : page.content.trim().split('\n')[0].replace(/^#+\s*/, '').slice(0, 38) || `第 ${page.index + 1} 頁`
           return (
             <li key={page._id}>
               <button
                 onClick={() => scrollTo(page._id)}
                 disabled={isJumping}
+                aria-current={isActive ? 'page' : undefined}
                 className={`group w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted cursor-pointer ${
                   isActive ? 'bg-muted' : ''
                 }`}
@@ -126,11 +130,12 @@ export function Toc({
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-56 flex-none flex-col border-r border-border">
+      <aside className={`${storyTitle ? styles.storyRail : ''} hidden md:flex w-56 flex-none flex-col border-r border-border`}>
+        {storyTitle && <div className={styles.storyBrand}><span className={styles.storyMark}>記</span><strong>{storyTitle}</strong><span>A PRIVATE JOURNAL</span></div>}
         <div className="flex flex-none items-center justify-between border-b border-border px-4 py-2">
           <div>
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              目錄
+              {storyTitle ? 'CONTENTS / 章節' : '目錄'}
             </span>
             <span className="ml-2 text-xs text-muted-foreground/70">
               {readPageIds.length}/{pages.length}

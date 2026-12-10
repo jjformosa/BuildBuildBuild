@@ -44,7 +44,8 @@ export function BookCloseEnding({
 
   useEffect(() => {
     const root = scrollContainerRef.current
-    const target = document.getElementById(lastPageId)
+    const target = document.getElementById(lastPageId)?.querySelector('[data-chapter-end]')
+      ?? document.getElementById(lastPageId)
     if (!root || !target) return
 
     const io = new IntersectionObserver(

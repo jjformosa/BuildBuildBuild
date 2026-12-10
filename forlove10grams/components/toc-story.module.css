@@ -1,0 +1,11 @@
+.storyRail { width:198px; background:#eeeae1; border-color:#d7d2c6; color:#26302c; }
+.storyBrand { display:flex; flex-direction:column; gap:5px; padding:31px 22px 28px; }
+.storyMark { display:grid; place-items:center; width:34px; height:34px; margin-bottom:32px; border:1px solid #26302c; border-radius:50%; font:italic 21px Georgia,serif; }
+.storyBrand strong { font:600 17px/1.6 "Songti TC","Noto Serif TC",serif; letter-spacing:.12em; }
+.storyBrand > span:last-child { color:#716f65; font:10px Georgia,serif; letter-spacing:.12em; }
+.storyIndex { min-width:22px; color:#a4492d; font:italic 12px Georgia,serif; }
+.storyRail li { border-top:1px solid #d7d2c6; }
+.storyRail li button { border-radius:0; background:transparent; }
+.storyRail li button:hover, .storyRail li button[aria-current="page"] { background:#e7e1d4; }
+.storyRail li button span:last-child { color:#716f65; }
+.storyRail li button[aria-current="page"] span:last-child { color:#26302c; font-weight:600; }

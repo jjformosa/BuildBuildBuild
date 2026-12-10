@@ -64,5 +64,5 @@ export function useInfiniteScroll<T>({
     return () => observer.disconnect()
   }, [load])
 
-  return { items, sentinelRef, isLoading, hasMore, jumpTo }
+  return { items, sentinelRef, isLoading, hasMore, jumpTo, loadMore: load }
 }

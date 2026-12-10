@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>光復糖廠｜台東旅行閱讀頁示範</title>
+  <style>
+    :root { --paper:#f3f0e8; --ink:#26302c; --soft:#716f65; --line:#d7d2c6; --accent:#a4492d; --stage:#262d2b; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+    button { font:inherit; cursor:pointer; }
+    button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    .layout { display:grid; grid-template-columns:198px minmax(0,1fr); min-height:100dvh; }
+    .rail { padding:31px 22px; border-right:1px solid var(--line); position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; }
+    .mark { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--ink); border-radius:50%; font:italic 22px Georgia,serif; }
+    .rail-title { margin:38px 0 5px; font:600 17px/1.6 "Songti TC","Noto Serif TC",serif; letter-spacing:.12em; }
+    .rail-date { color:var(--soft); font:11px/1.6 Georgia,serif; letter-spacing:.12em; }
+    .rail-label { margin:55px 0 15px; font-size:10px; letter-spacing:.28em; color:var(--soft); }
+    .chapters { padding:0; margin:0; list-style:none; }
+    .chapters li { border-top:1px solid var(--line); padding:12px 0; font-size:12px; display:flex; gap:12px; align-items:baseline; color:#858277; }
+    .chapters li.active { color:var(--ink); font-weight:600; }
+    .chapters span { font:italic 12px Georgia,serif; color:var(--accent); }
+    .rail-bottom { margin-top:auto; font-size:10px; line-height:1.7; color:var(--soft); letter-spacing:.05em; }
+    .page { min-width:0; }
+    .topline { height:4px; width:100%; background:linear-gradient(90deg,var(--accent) 0 37%,#e3ded2 37% 100%); }
+    .masthead { max-width:1410px; margin:auto; padding:38px clamp(24px,5vw,82px) 38px; border-bottom:1px solid var(--line); display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+    .eyebrow { margin:0 0 16px; color:var(--accent); font:11px/1.4 Georgia,serif; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { margin:0; font:500 clamp(38px,4.2vw,65px)/1.24 "Songti TC","Noto Serif TC","PMingLiU",serif; letter-spacing:.06em; }
+    .sub { margin:13px 0 0; color:var(--soft); font-size:12px; letter-spacing:.11em; }
+    .folio { flex:none; padding-bottom:4px; color:var(--soft); font:italic 14px Georgia,serif; }
+    .chapter { max-width:1410px; margin:auto; padding:50px clamp(24px,5vw,82px) 125px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(290px,.8fr); align-items:start; gap:clamp(36px,4.4vw,75px); }
+    .media-wrap { position:sticky; top:28px; min-width:0; }
+    .media-top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
+    .media-kicker { font:10px Georgia,serif; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); }
+    .media-count { font:italic 14px Georgia,serif; color:var(--soft); }
+    .photo-frame { position:relative; background:var(--stage); height:min(57vh,620px); min-height:330px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .photo-frame::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,#45504b,#1c2321); opacity:.55; }
+    .photo-frame img { position:relative; display:block; width:100%; height:100%; object-fit:contain; transition:opacity .22s ease; }
+    .photo-frame img.switching { opacity:.18; }
+    .photo-frame .expand { position:absolute; right:14px; top:14px; z-index:1; padding:9px 11px; border:1px solid rgba(255,255,255,.55); color:white; background:rgba(20,27,25,.6); font-size:11px; letter-spacing:.1em; text-decoration:none; }
+    .controls { display:flex; align-items:center; gap:12px; padding:15px 0 12px; border-bottom:1px solid var(--line); }
+    .arrow { width:38px; height:38px; flex:none; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:23px; line-height:1; }
+    .arrow:hover, .play:hover { background:#e7e1d4; }
+    .track { height:2px; background:#d8d2c5; flex:1; min-width:20px; overflow:hidden; }
+    .track-fill { height:100%; width:0; background:var(--accent); }
+    .track-fill.running { animation:fill 6s linear forwards; }
+    @keyframes fill { from { width:0; } to { width:100%; } }
+    .play { border:0; background:none; color:var(--ink); font-size:11px; letter-spacing:.1em; padding:9px 5px; white-space:nowrap; }
+    .thumbs { display:flex; overflow-x:auto; gap:8px; padding:15px 0 4px; scrollbar-width:thin; scrollbar-color:#aaa397 transparent; }
+    .thumb { flex:none; width:62px; height:48px; padding:0; border:2px solid transparent; background:#d9d5cc; opacity:.55; transition:opacity .2s,border-color .2s; }
+    .thumb.active { border-color:var(--accent); opacity:1; }
+    .thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+    .caption { margin:9px 0 0; color:var(--soft); font-size:11px; line-height:1.6; }
+    .essay { max-width:490px; padding:5px 0 0; }
+    .essay::before { content:"✦"; display:block; color:var(--accent); font:25px Georgia,serif; margin-bottom:20px; }
+    .essay p { margin:0 0 35px; font:400 clamp(16px,1.2vw,18px)/2.05 "Songti TC","Noto Serif TC","PMingLiU",serif; letter-spacing:.025em; }
+    .essay .lead { font-size:clamp(19px,1.55vw,23px); line-height:1.85; }
+    .jump { border:0; border-bottom:1px solid var(--accent); padding:0 1px 2px; background:transparent; color:var(--accent); font:inherit; text-align:left; }
+    .jump::after { content:" ↗"; font:12px Georgia,serif; }
+    .essay .small-note { margin:3px 0 34px; padding-left:15px; border-left:2px solid var(--accent); color:var(--soft); font:11px/1.8 "Noto Sans TC","PingFang TC",sans-serif; letter-spacing:.05em; }
+    .ending { margin:38px 0 0; padding:27px 0 0; border-top:1px solid var(--line); color:var(--soft); font:italic 13px Georgia,serif; letter-spacing:.1em; }
+    .next { border-top:1px solid var(--line); padding:70px clamp(24px,5vw,82px) 110px; max-width:1410px; margin:auto; }
+    .next p { margin:0 0 10px; color:var(--accent); font:11px Georgia,serif; letter-spacing:.18em; }
+    .next h2 { margin:0; font:400 35px/1.4 "Songti TC","Noto Serif TC",serif; }
+    .preview-note { position:fixed; right:16px; bottom:16px; z-index:5; padding:9px 12px; background:#26302ce8; color:white; font-size:10px; letter-spacing:.08em; }
+    @media(max-width:1000px) { .layout { grid-template-columns:1fr; } .rail { display:none; } .chapter { grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr); gap:30px; } .photo-frame { height:50vh; min-height:290px; } }
+    @media(max-width:720px) { .masthead { padding:25px 22px 24px; } .eyebrow { margin-bottom:10px; } h1 { font-size:39px; } .folio { display:none; } .chapter { display:block; padding:22px 0 65px; } .media-wrap { top:0; z-index:2; background:var(--paper); padding:0 16px 11px; border-bottom:1px solid var(--line); box-shadow:0 8px 18px rgba(39,36,28,.06); } .media-top { margin-bottom:7px; } .photo-frame { height:clamp(185px,31dvh,295px); min-height:0; } .photo-frame .expand { top:8px; right:8px; } .controls { padding:7px 0 5px; } .arrow { width:32px; height:32px; } .thumbs { display:none; } .caption { display:none; } .essay { max-width:560px; padding:37px 26px 5px; margin:auto; } .essay::before { margin-bottom:13px; } .essay p { font-size:16px; line-height:1.95; margin-bottom:26px; } .essay .lead { font-size:19px; } .next { padding:50px 26px 100px; } .preview-note { bottom:10px; right:10px; font-size:9px; } }
+    @media(max-height:540px) and (max-width:720px) { .media-wrap { position:relative; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .track-fill.running { animation:none; } .photo-frame img { transition:none; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail" aria-label="章節目錄">
+      <div class="mark">旅</div>
+      <div class="rail-title">台東旅行</div>
+      <div class="rail-date">DEC 01 — 03, 2026</div>
+      <div class="rail-label">CONTENTS / 章節</div>
+      <ol class="chapters">
+        <li><span>01</span> 出發</li><li><span>02</span> 光復</li><li class="active"><span>03</span> 光復糖廠</li><li><span>04</span> 卑南</li><li><span>05</span> 知本</li><li><span>06</span> 金崙</li><li><span>07</span> 多良</li>
+      </ol>
+      <div class="rail-bottom">A PRIVATE TRAVEL JOURNAL<br>閱讀頁排版示範</div>
+    </aside>
+    <main class="page">
+      <div class="topline" aria-hidden="true"></div>
+      <header class="masthead">
+        <div><p class="eyebrow">Taitung / Chapter 04</p><h1>光復糖廠</h1><p class="sub">2026.12.01　花蓮・光復</p></div>
+        <div class="folio">04 / 11</div>
+      </header>
+      <article class="chapter">
+        <div class="media-wrap" aria-label="本章照片輪播">
+          <div class="media-top"><span class="media-kicker">Photographs / 光復糖廠</span><span class="media-count" id="count">01 / 11</span></div>
+          <div class="photo-frame"><img id="photo" src="../../../_202612台東旅行/120103CH4糖廠/01_20261201_111437.jpg" alt="光復糖廠的老火車"><a id="expand" class="expand" href="../../../_202612台東旅行/120103CH4糖廠/01_20261201_111437.jpg" target="_blank" rel="noopener" aria-label="在新分頁開啟原圖">↗ 看原圖</a></div>
+          <div class="controls"><button class="arrow" id="prev" aria-label="上一張照片">‹</button><button class="arrow" id="next" aria-label="下一張照片">›</button><div class="track" aria-hidden="true"><div class="track-fill running" id="progress"></div></div><button class="play" id="play" aria-label="暫停自動播放">Ⅱ 暫停</button></div>
+          <div class="thumbs" id="thumbs" aria-label="照片縮圖"></div>
+          <p class="caption">照片留在章節裡；讀文字時可以隨時回看。</p>
+        </div>
+        <div class="essay">
+          <p class="lead">光復糖廠。糖業一直跟火車形影不離，旗山也是、橋頭也是。</p>
+          <p>這裡在去年也是志工與居民重要的避難所。紀念館把那段日子留下來，讓人重新看見當時聚在這裡的人。展覽從災害發生的那天說起。</p>
+          <p>喜歡<a class="jump" href="#photo-5" data-photo="5">天花板上懸著的鏟子</a>，像是托起這裡的一片天，也像把鏟起的土拋開的樣子。</p>
+          <p class="small-note">點有底線的文字，試試照片會怎麼跟上敘事。切換後仍會接著自動播放。</p>
+          <p>除了紀念館，糖廠原來的故事也值得慢慢看。<a class="jump" href="#photo-8" data-photo="8">這張幾十年前的手繪工作圖</a>，看到頭就暈了。很佩服當時的人畫得出來，也看得懂。</p>
+          <p>喜歡展覽裡<a class="jump" href="#photo-9" data-photo="9">「偷呷甘蔗」的小故事</a>：有人偷吃甘蔗，被記下來罰了三十元。翻到這種細節，糖廠的生活忽然近了一點。</p>
+          <p>另一面玻璃把訪談、舊照片和文字層層疊在一起，光是呈現方式就很有趣。有時候也會想父母輩，或者自己的童年趣事，能怎麼被記下來？但好像，印象真的很模糊了，這也許就是資訊時代的遺憾吧。</p>
+          <p>走出展館，樹影落在草地上。這裡留著去年的事，還有更早以前的日常。</p>
+          <div class="ending">END OF CHAPTER　·　04</div>
+        </div>
+      </article>
+      <section class="next" aria-label="下一章"><p>CONTINUE READING / 下一章</p><h2>卑南</h2></section>
+    </main>
+  </div>
+  <div class="preview-note">獨立示範頁 · 不是正式網站</div>
+  <script>
+    const root = '../../../_202612台東旅行/120103CH4糖廠/';
+    const files = ['01_20261201_111437.jpg','02_20261201_111657.jpg','03_20261201_111809.jpg','04_20261201_112133.jpg','05_20261201_112141.jpg','06_20261201_112159.jpg','07_20261201_112551.jpg','08_20261201_113435.jpg','09_20261201_113505.jpg','10_20261201_113532.jpg','11_20261201_121418.jpg'];
+    const photos = files.map(name => root + name);
+    const photo = document.getElementById('photo');
+    const count = document.getElementById('count');
+    const expand = document.getElementById('expand');
+    const progress = document.getElementById('progress');
+    const play = document.getElementById('play');
+    const thumbs = document.getElementById('thumbs');
+    let index = 0, playing = true, timer;
+    photos.forEach((src, i) => { const button = document.createElement('button'); button.className = 'thumb' + (i === 0 ? ' active' : ''); button.setAttribute('aria-label', `第 ${i + 1} 張照片`); const img = document.createElement('img'); img.src = src; img.alt = ''; img.loading = 'lazy'; button.append(img); button.addEventListener('click', () => show(i)); thumbs.append(button); });
+    function schedule() { clearTimeout(timer); progress.classList.remove('running'); void progress.offsetWidth; if (playing && !document.hidden) { progress.classList.add('running'); timer = setTimeout(() => show(index + 1), 6000); } }
+    function show(next) { index = (next + photos.length) % photos.length; photo.classList.add('switching'); setTimeout(() => { photo.src = photos[index]; photo.alt = `光復糖廠照片，第 ${index + 1} 張`; expand.href = photos[index]; count.textContent = `${String(index + 1).padStart(2,'0')} / ${photos.length}`; document.querySelectorAll('.thumb').forEach((el, i) => { el.classList.toggle('active', i === index); el.setAttribute('aria-current', i === index ? 'true' : 'false'); }); const thumb = thumbs.children[index]; if (thumb) thumbs.scrollTo({ left:thumb.offsetLeft - thumbs.offsetLeft - thumbs.clientWidth / 2 + thumb.clientWidth / 2, behavior:'smooth' }); photo.classList.remove('switching'); }, 100); schedule(); }
+    document.getElementById('prev').addEventListener('click', () => show(index - 1));
+    document.getElementById('next').addEventListener('click', () => show(index + 1));
+    play.addEventListener('click', () => { playing = !playing; play.textContent = playing ? 'Ⅱ 暫停' : '▷ 播放'; play.setAttribute('aria-label', playing ? '暫停自動播放' : '開始自動播放'); schedule(); });
+    document.querySelectorAll('[data-photo]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); show(Number(link.dataset.photo) - 1); }));
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+  </script>
+</body>
+</html>
