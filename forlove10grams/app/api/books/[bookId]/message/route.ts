@@ -35,7 +35,7 @@ export async function PUT(
   const msg = await BookMessage.findOneAndUpdate(
     { bookId: book._id, fromUserId: userId },
     { body: parsed.data.body, readByCreatorAt: null, readByEditorAt: null },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   )
 
   return Response.json({ body: msg.body, updatedAt: msg.updatedAt })

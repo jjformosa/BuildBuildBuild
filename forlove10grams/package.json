@@ -13,7 +13,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@auth/mongodb-adapter": "^3.11.2",
     "@aws-sdk/client-s3": "^3.1046.0",
     "@aws-sdk/cloudfront-signer": "^3.1056.0",
     "@aws-sdk/s3-request-presigner": "^3.1046.0",
@@ -29,8 +28,8 @@
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.0",
     "hls.js": "^1.6.16",
-    "mongodb": "^6.21.0",
-    "mongoose": "^8.23.1",
+    "mongodb": "7.10.0",
+    "mongoose": "9.13.4",
     "nanoid": "^5.1.11",
     "next": "16.5.0",
     "next-auth": "^5.0.0-beta.31",
