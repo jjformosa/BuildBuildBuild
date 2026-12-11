@@ -20,7 +20,7 @@ export function useReadProgress(bookId: string, pageIds: string[]) {
       .catch(() => {})
   }, [bookId])
 
-  // Observe each page article entering viewport at ≥50%
+  // A long article can never reach 50% visibility, so observe its chapter heading.
   useEffect(() => {
     if (pageIds.length === 0) return
 
@@ -28,7 +28,7 @@ export function useReadProgress(bookId: string, pageIds: string[]) {
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return
-          const pageId = entry.target.id
+          const pageId = entry.target.closest('article')?.id ?? entry.target.id
           if (!pageId || markedRef.current.has(pageId)) return
 
           // Optimistic update
@@ -51,7 +51,7 @@ export function useReadProgress(bookId: string, pageIds: string[]) {
 
     pageIds.forEach((id) => {
       const el = document.getElementById(id)
-      if (el) observer.observe(el)
+      if (el) observer.observe(el.querySelector('[data-chapter-read]') ?? el)
     })
 
     return () => observer.disconnect()

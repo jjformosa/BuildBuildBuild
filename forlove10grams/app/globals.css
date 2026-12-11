@@ -32,34 +32,34 @@
 
 :root {
   /* Surfaces */
-  --background: #e9e7f3;
-  --foreground: #1b2a3a;
-  --card: #f4f2fa;
-  --card-foreground: #1b2a3a;
-  --popover: #f4f2fa;
-  --popover-foreground: #1b2a3a;
+  --background: #efede8;
+  --foreground: #243329;
+  --card: #f6f4ef;
+  --card-foreground: #243329;
+  --popover: #f6f4ef;
+  --popover-foreground: #243329;
 
   /* Brand */
-  --primary: #2c5e77;
+  --primary: #4f6b55;
   --primary-foreground: #ffffff;
-  --secondary: #d8dbed;
-  --secondary-foreground: #2a3c50;
+  --secondary: #e4e0d6;
+  --secondary-foreground: #243329;
 
   /* Text hierarchy — explicit values instead of opacity tricks */
-  --muted: #e1dff0;
-  --muted-foreground: #506070;
+  --muted: #dde4d6;
+  --muted-foreground: #5a6c5e;
 
-  /* Warm rose accent (matches logo handwritten text highlight) */
-  --accent: #c4788a;
+  /* Rose accent: --accent darkened for white-text contrast (4.8:1); --rose stays as decorative tone */
+  --accent: #a85a6e;
   --accent-foreground: #ffffff;
   --rose: #c4788a;
 
   /* Utility */
   --destructive: #c84b4b;
   --destructive-foreground: #ffffff;
-  --border: #b8b4d0;
-  --input: #b8b4d0;
-  --ring: #2c5e77;
+  --border: #cfc9bc;
+  --input: #cfc9bc;
+  --ring: #4f6b55;
   --gold: #b4945a;
   --radius: 0.625rem;
 }
@@ -130,7 +130,7 @@
 .ripple-effect {
   position: absolute;
   border-radius: 50%;
-  background: rgba(61, 107, 124, 0.18);
+  background: rgba(79, 107, 85, 0.18);
   pointer-events: none;
   animation: ripple-expand 0.45s ease-out forwards;
 }

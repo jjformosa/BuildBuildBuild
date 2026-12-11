@@ -1,14 +1,11 @@
 'use client'
 
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
-import dynamic from 'next/dynamic'
-import remarkGfm from 'remark-gfm'
-import { motion } from 'framer-motion'
 import { signOut } from 'next-auth/react'
 import { Toc, type TocPage } from '@/components/toc'
-import { PolaroidCarousel } from '@/components/polaroid-carousel'
-import { VideoPlayer } from '@/components/video-player'
-import { AudioPlayer } from '@/components/audio-player'
+import { ReadStoryChapter } from '@/components/read-story-chapter'
+import { chapterTitle } from '@/lib/chapter-title'
+import styles from './read-page-story.module.css'
 import { useReadProgress } from '@/hooks/use-read-progress'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useActivePage } from '@/hooks/use-active-page'
@@ -16,11 +13,6 @@ import { resolveSlots } from '@/lib/resolve-slots'
 import { BookCloseEnding } from '@/components/book-close-ending'
 import { MusicToggleButton } from '@/components/music-toggle-button'
 import { useBackgroundPlaylist } from '@/hooks/use-background-playlist'
-
-const ReactMarkdown = dynamic(() => import('react-markdown'), {
-  ssr: false,
-  loading: () => null,
-})
 
 export type ReadPageData = {
   _id: string
@@ -36,6 +28,7 @@ type Props = {
   bookId: string
   bookTitle: string
   initialPages: ReadPageData[]
+  allPageIds: string[]
   totalCount: number
   viewerNickname: string | null
   viewerMyNickname: string | null
@@ -72,7 +65,7 @@ function LogOutIcon() {
 }
 
 export function ReadPageClient({
-  bookId, bookTitle, initialPages, totalCount,
+  bookId, bookTitle, initialPages, allPageIds, totalCount,
   viewerNickname, viewerMyNickname, hasLiked, likeCount, isEditor, editorLetter, creatorName,
   canMessage, initialMessage, messageCreatorName, messageEditorName, backgroundPlaylist,
 }: Props) {
@@ -98,7 +91,7 @@ export function ReadPageClient({
     [bookId]
   )
   const getCursor = useCallback((page: ReadPageData) => page._id, [])
-  const { items: pages, sentinelRef, hasMore, jumpTo } = useInfiniteScroll<ReadPageData>({
+  const { items: pages, sentinelRef, hasMore, jumpTo, loadMore } = useInfiniteScroll<ReadPageData>({
     initialItems: initialPages,
     fetchMore,
     getCursor,
@@ -128,21 +121,34 @@ export function ReadPageClient({
     setShowPlaylistIntro(false)
   }
 
-  const [seenIds, setSeenIds] = useState<Set<string>>(new Set())
-  const markSeen = useCallback((id: string) => {
-    setSeenIds(prev => {
-      if (prev.has(id)) return prev
-      const next = new Set(prev)
-      next.add(id)
-      return next
-    })
-  }, [])
-
   const loadedIdSet = useMemo(() => new Set(pageIds), [pageIds])
   const handleJumpTo = useCallback(
     async (pageId: string) => { await jumpTo(pageId, (id) => loadedIdSet.has(id)) },
     [jumpTo, loadedIdSet]
   )
+
+  const [pendingNextId, setPendingNextId] = useState<string | null>(null)
+  const scrollToChapter = useCallback((pageId: string) => {
+    const target = document.getElementById(pageId)
+    const container = scrollContainerRef.current
+    if (!target || !container) return
+    const top = target.getBoundingClientRect().top - container.getBoundingClientRect().top
+    container.scrollBy({ top, behavior: 'smooth' })
+  }, [])
+  useEffect(() => {
+    if (!pendingNextId || !loadedIdSet.has(pendingNextId)) return
+    requestAnimationFrame(() => scrollToChapter(pendingNextId))
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPendingNextId(null)
+  }, [pendingNextId, loadedIdSet, scrollToChapter])
+  const handleNextChapter = useCallback(async (nextId: string) => {
+    if (loadedIdSet.has(nextId)) {
+      scrollToChapter(nextId)
+      return
+    }
+    setPendingNextId(nextId)
+    await loadMore()
+  }, [loadedIdSet, scrollToChapter, loadMore])
 
   const tocPages: TocPage[] = pages.map((p, i) => ({
     _id: p._id,
@@ -178,10 +184,7 @@ export function ReadPageClient({
 
   // Scroll-aware header: hide on down, show on up, restore after 2s idle
   useEffect(() => {
-    if (!isScrollable) {
-      setHeaderHidden(false)
-      return
-    }
+    if (!isScrollable) return
     const el = scrollContainerRef.current
     if (!el) return
 
@@ -213,7 +216,7 @@ export function ReadPageClient({
   const readCount = readPageIds.length
 
   return (
-    <div className="flex h-dvh bg-background">
+    <div className={`${styles.shell} flex h-dvh`}>
       {backgroundPlaylist && (
         <div
           style={{ position: 'fixed', left: -9999, top: -9999, width: 300, height: 300, pointerEvents: 'none' }}
@@ -223,6 +226,7 @@ export function ReadPageClient({
         </div>
       )}
       <Toc
+        storyTitle={bookTitle}
         pages={tocPages}
         readPageIds={readPageIds}
         activePageId={activePageId}
@@ -234,12 +238,12 @@ export function ReadPageClient({
         onTogglePlaylist={backgroundPlaylist ? playlist.toggle : undefined}
       />
 
-      <main ref={scrollContainerRef} id="read-scroll-container" className="flex-1 overflow-y-auto">
+      <main ref={scrollContainerRef} id="read-scroll-container" className={`${styles.readerMain} flex-1 overflow-y-auto`}>
 
         {/* ── Mobile sticky header (md:hidden) ─────────────────────────────── */}
         <div
-          className={`md:hidden sticky top-0 z-20 border-b border-border bg-background/92 backdrop-blur-sm transition-transform duration-200 ease-out ${
-            headerHidden ? '-translate-y-full' : 'translate-y-0'
+          className={`${styles.mobileHeader} md:hidden sticky top-0 z-20 border-b backdrop-blur-sm transition-transform duration-200 ease-out ${
+            headerHidden && isScrollable ? '-translate-y-full' : 'translate-y-0'
           }`}
         >
           <div className="relative flex h-11 items-center px-1">
@@ -286,68 +290,29 @@ export function ReadPageClient({
         </div>
 
         {/* ── Main content ──────────────────────────────────────────────────── */}
-        <div className="mx-auto max-w-2xl px-4 py-8 sm:py-10 pb-16">
-          <header className="mb-10 sm:mb-12 text-center">
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-              {bookTitle}
-            </h1>
-          </header>
-
-          <div>
-            {pages.map((page, index) => (
-              <div key={page._id}>
-                <motion.article
-                  id={page._id}
-                  className="scroll-mt-8 min-h-[65vh] sm:min-h-[75vh] py-12 sm:py-16"
-                  initial={{ opacity: 0, y: 20, scale: 1 }}
-                  animate={seenIds.has(page._id)
-                    ? {
-                        opacity: activePageId === page._id ? 1 : 0.28,
-                        y: 0,
-                        scale: activePageId === page._id ? 1 : 0.975,
-                      }
-                    : undefined}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
-                  style={{ transformOrigin: 'center top' }}
-                  onViewportEnter={() => markSeen(page._id)}
-                  viewport={{ root: scrollContainerRef, once: true, amount: 0.1 }}
-                >
-                  {page.mediaUrls.length > 0 && (
-                    <div className="-mx-4 sm:mx-0">
-                      {page.type === 'carousel' ? (
-                        <PolaroidCarousel urls={page.mediaUrls} />
-                      ) : page.type === 'audio' ? (
-                        <AudioPlayer url={page.mediaUrls[0]} durationSec={page.durationSec} />
-                      ) : (
-                        <VideoPlayer url={page.mediaUrls[0]} transcodingStatus={page.transcodingStatus} tokenReady={tokenReady} />
-                      )}
-                    </div>
-                  )}
-
-                  {page.content && (
-                    <div className="mt-6 text-sm leading-relaxed text-foreground/85 [&_blockquote]:border-l-2 [&_blockquote]:border-foreground/20 [&_blockquote]:pl-3 [&_blockquote]:italic [&_h1]:mb-1 [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:text-foreground [&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-medium [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_strong]:font-semibold [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {resolveSlots(page.content, viewerNickname, viewerMyNickname)}
-                      </ReactMarkdown>
-                    </div>
-                  )}
-                </motion.article>
-
-                {index < pages.length - 1 && (
-                  <div aria-hidden className="flex items-center justify-center gap-2 py-8">
-                    <span className="block h-1 w-1 rounded-full bg-gold/50" />
-                    <span className="block h-1 w-1 rounded-full bg-gold/50" />
-                    <span className="block h-1 w-1 rounded-full bg-gold/50" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+        <div className={styles.bookTop} aria-label="書名"><span>JOURNAL / 閱讀手記</span><strong>{bookTitle}</strong></div>
+        <div>
+          {pages.map((page, index) => {
+            const nextId = allPageIds[index + 1]
+            const nextPage = pages[index + 1]
+            return <ReadStoryChapter
+              key={page._id}
+              page={page}
+              chapterNumber={index + 1}
+              totalCount={totalCount}
+              content={resolveSlots(page.content, viewerNickname, viewerMyNickname)}
+              active={activePageId === page._id || (!activePageId && index === 0)}
+              tokenReady={tokenReady}
+              nextTitle={nextPage ? chapterTitle(resolveSlots(nextPage.content, viewerNickname, viewerMyNickname), index + 2) : undefined}
+              onNext={nextId ? () => { void handleNextChapter(nextId) } : undefined}
+            />
+          })}
+        </div>
 
           {hasMore && <div ref={sentinelRef} className="h-20" aria-hidden />}
 
           {!hasMore && pages.length > 0 && (
-            <BookCloseEnding
+            <div className={styles.closeWrap}><BookCloseEnding
               bookId={bookId}
               lastPageId={pages[pages.length - 1]._id}
               scrollContainerRef={scrollContainerRef}
@@ -360,9 +325,8 @@ export function ReadPageClient({
               initialMessage={initialMessage}
               messageCreatorName={messageCreatorName}
               messageEditorName={messageEditorName}
-            />
+            /></div>
           )}
-        </div>
       </main>
 
       {/* ── Background playlist intro bottom sheet ───────────────────────────── */}

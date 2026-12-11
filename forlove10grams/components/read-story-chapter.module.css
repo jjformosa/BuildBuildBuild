@@ -1,0 +1,31 @@
+.chapterBlock { --paper:#f3f0e8; --ink:#26302c; --soft:#716f65; --line:#d7d2c6; --accent:#a4492d; color:var(--ink); background:var(--paper); }
+.article { scroll-margin-top: 24px; }
+.masthead { max-width:1410px; margin:auto; padding:38px clamp(24px,5vw,82px); border-bottom:1px solid var(--line); display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.eyebrow { margin:0 0 16px; color:var(--accent); font:11px/1.4 Georgia,serif; letter-spacing:.18em; text-transform:uppercase; }
+.title { margin:0; font:500 clamp(38px,4.2vw,65px)/1.24 "Songti TC","Noto Serif TC","PMingLiU",serif; letter-spacing:.06em; }
+.sub { margin:13px 0 0; color:var(--soft); font-size:12px; letter-spacing:.11em; }
+.folio { flex:none; padding-bottom:4px; color:var(--soft); font:italic 14px Georgia,serif; }
+.chapter { max-width:1410px; margin:auto; padding:50px clamp(24px,5vw,82px) 125px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(290px,.8fr); align-items:start; gap:clamp(36px,4.4vw,75px); }
+.mediaWrap { position:sticky; top:28px; min-width:0; }
+.essay { max-width:490px; padding:5px 0 0; overflow-wrap:anywhere; }
+.essay::before { content:"✦"; display:block; color:var(--accent); font:25px Georgia,serif; margin-bottom:20px; }
+.essay p { margin:0 0 35px; font:400 clamp(16px,1.2vw,18px)/2.05 "Songti TC","Noto Serif TC","PMingLiU",serif; letter-spacing:.025em; }
+.essay p:first-of-type { font-size:clamp(19px,1.55vw,23px); line-height:1.85; }
+.essay h1, .essay h2, .essay h3 { margin:28px 0 14px; font-family:"Songti TC","Noto Serif TC","PMingLiU",serif; font-weight:500; line-height:1.5; }
+.essay h1 { font-size:28px; } .essay h2 { font-size:23px; } .essay h3 { font-size:19px; }
+.essay ul, .essay ol { margin:0 0 28px; padding-left:26px; line-height:1.9; } .essay ul { list-style:disc; } .essay ol { list-style:decimal; }
+.essay blockquote { margin:0 0 28px; padding-left:16px; border-left:2px solid var(--accent); color:var(--soft); font-style:italic; }
+.essay a, .jump { color:var(--accent); border-bottom:1px solid var(--accent); text-decoration:none; }
+.jump { border-top:0; border-left:0; border-right:0; padding:0 1px 2px; background:transparent; font:inherit; text-align:left; cursor:pointer; }
+.jump::after { content:" ↗"; font:12px Georgia,serif; }
+.jump:hover, .essay a:hover { color:#7b321e; }
+.jump:focus-visible, .next:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.ending { margin:38px 0 0; padding:27px 0 0; border-top:1px solid var(--line); color:var(--soft); font:italic 13px Georgia,serif; letter-spacing:.1em; }
+.textOnly { display:block; max-width:780px; min-height:55vh; } .textOnly .essay { max-width:660px; }
+.next { display:block; width:100%; max-width:1410px; margin:auto; padding:70px clamp(24px,5vw,82px) 110px; border:0; border-top:1px solid var(--line); background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+.nextLabel { display:block; margin-bottom:10px; color:var(--accent); font:11px Georgia,serif; letter-spacing:.18em; }
+.nextTitle { display:block; font:400 35px/1.4 "Songti TC","Noto Serif TC",serif; } .nextTitle span { margin-left:10px; color:var(--accent); font:24px Georgia,serif; }
+.next:hover .nextTitle { color:var(--accent); }
+@media(max-width:1150px) { .chapter { grid-template-columns:1fr; gap:30px; } .mediaWrap { top:12px; } .essay { max-width:650px; margin:auto; } }
+@media(max-width:767px) { .masthead { padding:25px 22px 24px; } .eyebrow { margin-bottom:10px; } .title { font-size:39px; } .folio { display:none; } .chapter { display:block; padding:22px 0 65px; } .mediaWrap { top:44px; z-index:2; background:var(--paper); padding:0 16px 11px; border-bottom:1px solid var(--line); box-shadow:0 8px 18px rgba(39,36,28,.06); } .essay { max-width:560px; padding:37px 26px 5px; margin:auto; } .essay::before { margin-bottom:13px; } .essay p { font-size:16px; line-height:1.95; margin-bottom:26px; } .essay p:first-of-type { font-size:19px; } .textOnly { padding:22px 0 65px; } .next { padding:50px 26px 100px; } }
+@media(max-height:540px) and (max-width:767px) { .mediaWrap { position:relative; top:auto; } }

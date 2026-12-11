@@ -29,8 +29,8 @@ export default async function LoginPage({
 
         {/* Logo */}
         <div className="motion-safe:animate-fade-up flex flex-col items-center gap-3 text-center">
-          <div className="rounded-2xl bg-card p-4 shadow-[0_2px_16px_rgba(44,94,119,0.10)] border border-border/50">
-            <Image src={logo} alt="愛10克 親手烘焙" width={72} height={72} priority />
+          <div className="rounded-2xl bg-card p-4 shadow-[0_2px_16px_rgba(79,107,85,0.10)] border border-border/50">
+            <Image src={logo} alt="我的音樂非愛情故事" width={72} height={72} priority />
           </div>
         </div>
 
@@ -39,11 +39,11 @@ export default async function LoginPage({
           className="motion-safe:animate-fade-up [animation-delay:90ms] text-center flex flex-col gap-1.5"
         >
           <h1 className="text-2xl font-semibold text-foreground tracking-tight leading-snug">
-            愛10克 親手烘焙
+            我的音樂非愛情故事
           </h1>
-          <p className="text-sm text-muted-foreground tracking-wide">私人記憶書 · For Love 10 Grams</p>
+          <p className="text-sm text-muted-foreground tracking-wide">私人記憶書</p>
           <p className="mt-1 text-xs text-muted-foreground/70 italic leading-relaxed">
-            把愛揉進每一頁，讓回憶不被遺忘
+            試著紀錄小和更微小的事，<br />如果適合，就再搭配首常聽的旋律
           </p>
         </div>
 

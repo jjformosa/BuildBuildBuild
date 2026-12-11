@@ -139,10 +139,10 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/90 backdrop-blur-sm px-4 sm:px-8 py-3.5">
         <div className="flex items-center gap-3">
-          <Image src={logo} alt="For Love 10 Grams" width={34} height={34} />
+          <Image src={logo} alt="我的音樂非愛情故事" width={34} height={34} />
           <div className="hidden sm:block">
-            <p className="text-sm font-semibold text-foreground leading-tight">愛10克</p>
-            <p className="text-[10px] text-muted-foreground leading-tight tracking-wide">親手烘焙 DIY Bakery</p>
+            <p className="text-sm font-semibold text-foreground leading-tight">我的音樂非愛情故事</p>
+            <p className="text-[10px] text-muted-foreground leading-tight tracking-wide">私人記憶書</p>
           </div>
         </div>
         <div className="flex items-center gap-3">

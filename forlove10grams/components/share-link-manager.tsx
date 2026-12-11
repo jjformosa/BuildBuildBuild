@@ -15,14 +15,15 @@ export function ShareLinkManager({ bookId }: { bookId: string }) {
   const [actionLoading, setActionLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
   const { setLoaded, registerRefresh } = useShareStatus()
 
   const fetchShare = useCallback(async () => {
-    setError('')
     try {
       const res = await fetch(`/api/books/${bookId}/share`)
       if (!res.ok) throw new Error()
       const data = await res.json()
+      setError('')
       setShare({
         active: data.active,
         shareUrl: data.shareUrl ?? null,
@@ -37,8 +38,12 @@ export function ShareLinkManager({ bookId }: { bookId: string }) {
     }
   }, [bookId, setLoaded])
 
-  useEffect(() => { fetchShare() }, [fetchShare])
+  useEffect(() => { queueMicrotask(() => { void fetchShare() }) }, [fetchShare])
   useEffect(() => { registerRefresh(fetchShare) }, [registerRefresh, fetchShare])
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   async function handleRevoke() {
     setActionLoading(true)
@@ -89,9 +94,9 @@ export function ShareLinkManager({ bookId }: { bookId: string }) {
     return <p className="text-sm text-foreground/50">載入中…</p>
   }
 
-  const isExpired = !!share.expiresAt && new Date(share.expiresAt) < new Date()
+  const isExpired = !!share.expiresAt && new Date(share.expiresAt).getTime() < now
   const daysLeft = share.expiresAt && !isExpired
-    ? Math.ceil((new Date(share.expiresAt).getTime() - Date.now()) / 86400000)
+    ? Math.ceil((new Date(share.expiresAt).getTime() - now) / 86400000)
     : null
 
   return (

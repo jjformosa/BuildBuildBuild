@@ -161,7 +161,7 @@ function BookCard({
   )
 
   return (
-    <div className="group rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(44,94,119,0.10)]">
+    <div className="group rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(79,107,85,0.10)]">
       {/* Top row: cover + title + actions */}
       <div className="flex items-start gap-3">
         {role === 'owner' ? (
@@ -313,7 +313,7 @@ function SearchResultsView({ query }: { query: string }) {
     const res = await fetch(`/api/books?${params}`)
     if (!res.ok) return []
     return res.json()
-  }, [])
+  }, [query])
 
   const getCursor = useCallback((book: DashboardBook) => book._id, [])
 
@@ -377,14 +377,11 @@ function BookListView({
     setTagOverrides((prev) => ({ ...prev, [bookId]: updatedTags }))
   }, [])
 
-  const [filteredBooks, setFilteredBooks] = useState<DashboardBook[] | null>(
-    isNewest ? null : []
-  )
-  const [isFiltering, setIsFiltering] = useState(!isNewest)
+  const [filteredBooks, setFilteredBooks] = useState<DashboardBook[] | null>(null)
+  const isFiltering = !isNewest && filteredBooks === null
 
   useEffect(() => {
     if (isNewest) return
-    setIsFiltering(true)
     const params = new URLSearchParams({ limit: '200' })
     if (status !== 'all') params.set('status', status)
     fetch(`/api/books?${params}`)
@@ -398,8 +395,7 @@ function BookListView({
         setFilteredBooks(books)
       })
       .catch(() => setFilteredBooks([]))
-      .finally(() => setIsFiltering(false))
-  }, [])
+  }, [isNewest, sort, status])
 
   const fetchMore = useCallback(async (cursor: string): Promise<DashboardBook[]> => {
     const params = new URLSearchParams({ limit: '10' })
@@ -408,7 +404,7 @@ function BookListView({
     const res = await fetch(`/api/books?${params}`)
     if (!res.ok) return []
     return res.json()
-  }, [])
+  }, [status])
 
   const getCursor = useCallback((book: DashboardBook) => book._id, [])
 
@@ -572,7 +568,7 @@ function ReaderList({ books }: { books: ReaderBookItem[] }) {
         <li key={b._id}>
           <Link
             href={b.href}
-            className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(44,94,119,0.10)]"
+            className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(79,107,85,0.10)]"
           >
             <div className="min-w-0">
               <p className="font-semibold text-foreground leading-snug">{b.title}</p>

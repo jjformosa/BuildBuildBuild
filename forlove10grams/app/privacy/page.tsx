@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         </Link>
 
         <div className="flex items-center gap-3 mb-6">
-          <Image src={logo} alt="For Love 10 Grams" width={40} height={40} />
+          <Image src={logo} alt="我的音樂非愛情故事" width={40} height={40} />
           <h1 className="text-2xl font-semibold tracking-tight">隱私權政策</h1>
         </div>
         <p className="text-sm text-foreground/50 mb-10">最後更新：2026 年 7 月</p>

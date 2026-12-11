@@ -5,7 +5,7 @@ import { dbConnect } from '@/lib/mongoose'
 import Book from '@/lib/models/book'
 import Page from '@/lib/models/page'
 import { canEditBook } from '@/lib/access'
-import { signImageUrl } from '@/lib/sign-media'
+import { signImageUrl, videoMediaUrl } from '@/lib/sign-media'
 
 export async function GET(
   _req: NextRequest,
@@ -34,7 +34,9 @@ export async function GET(
     transcriptionStatus: page.transcriptionStatus ?? null,
     durationSec: page.durationSec ?? null,
     content: page.content ?? '',
-    mediaUrls: page.type === 'video' ? page.mediaUrls : page.mediaUrls.map(signImageUrl),
+    mediaUrls: page.type === 'video'
+      ? page.mediaUrls.map((url) => videoMediaUrl(url, bookId, pageId))
+      : page.mediaUrls.map(signImageUrl),
   })
 }
 
