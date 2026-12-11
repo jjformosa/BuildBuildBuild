@@ -6,7 +6,7 @@ import Book from '@/lib/models/book'
 import Page from '@/lib/models/page'
 import User from '@/lib/models/user'
 import { canReadBook } from '@/lib/access'
-import { signImageUrl } from '@/lib/sign-media'
+import { signImageUrl, videoMediaUrl } from '@/lib/sign-media'
 import BookLike from '@/lib/models/book-like'
 import BookReader from '@/lib/models/book-reader'
 import BookMessage from '@/lib/models/book-message'
@@ -91,7 +91,9 @@ export default async function ReadBookPage({
     _id: p._id.toString(),
     type: p.type,
     content: p.content ?? '',
-    mediaUrls: p.type === 'video' ? p.mediaUrls : p.mediaUrls.map(signImageUrl),
+    mediaUrls: p.type === 'video'
+      ? p.mediaUrls.map((url) => videoMediaUrl(url, bookId, p._id.toString()))
+      : p.mediaUrls.map(signImageUrl),
     transcodingStatus: p.transcodingStatus ?? null,
     durationSec: p.durationSec ?? null,
     playlistTrackIndex: p.playlistTrackIndex ?? null,
