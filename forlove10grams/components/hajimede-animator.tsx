@@ -72,7 +72,7 @@ export function HajimedeAnimator({ defaultPlaceholder, callbackUrl }: Props) {
         <Image
           className="anim-logo"
           src={logo}
-          alt="For Love 10 Grams"
+          alt="我的音樂非愛情故事"
           width={72}
           height={72}
         />
