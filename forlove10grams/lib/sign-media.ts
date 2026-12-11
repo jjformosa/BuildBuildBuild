@@ -51,3 +51,12 @@ export function ownMediaUrl(url: string, bookId: string, pageId: string): string
   }
   return `${MEDIA_URL}${pathname}`
 }
+
+// Older transcoding callbacks stored the original CloudFront hostname and
+// index.m3u8. MediaConvert now writes video-raw.m3u8 on the media distribution.
+export function videoMediaUrl(url: string, bookId: string, pageId: string): string {
+  const trustedUrl = ownMediaUrl(url, bookId, pageId)
+  return trustedUrl.endsWith('/hls/index.m3u8')
+    ? trustedUrl.replace(/\/hls\/index\.m3u8$/, '/hls/video-raw.m3u8')
+    : trustedUrl
+}
