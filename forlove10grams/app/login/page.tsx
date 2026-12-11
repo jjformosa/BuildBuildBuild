@@ -29,7 +29,7 @@ export default async function LoginPage({
 
         {/* Logo */}
         <div className="motion-safe:animate-fade-up flex flex-col items-center gap-3 text-center">
-          <div className="rounded-2xl bg-card p-4 shadow-[0_2px_16px_rgba(44,94,119,0.10)] border border-border/50">
+          <div className="rounded-2xl bg-card p-4 shadow-[0_2px_16px_rgba(79,107,85,0.10)] border border-border/50">
             <Image src={logo} alt="我的音樂非愛情故事" width={72} height={72} priority />
           </div>
         </div>

@@ -161,7 +161,7 @@ function BookCard({
   )
 
   return (
-    <div className="group rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(44,94,119,0.10)]">
+    <div className="group rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(79,107,85,0.10)]">
       {/* Top row: cover + title + actions */}
       <div className="flex items-start gap-3">
         {role === 'owner' ? (
@@ -568,7 +568,7 @@ function ReaderList({ books }: { books: ReaderBookItem[] }) {
         <li key={b._id}>
           <Link
             href={b.href}
-            className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(44,94,119,0.10)]"
+            className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5 transition-all duration-200 hover:border-primary/30 hover:shadow-[0_2px_16px_rgba(79,107,85,0.10)]"
           >
             <div className="min-w-0">
               <p className="font-semibold text-foreground leading-snug">{b.title}</p>
