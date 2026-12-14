@@ -313,7 +313,7 @@ function SearchResultsView({ query }: { query: string }) {
     const res = await fetch(`/api/books?${params}`)
     if (!res.ok) return []
     return res.json()
-  }, [])
+  }, [query])
 
   const getCursor = useCallback((book: DashboardBook) => book._id, [])
 
@@ -377,14 +377,11 @@ function BookListView({
     setTagOverrides((prev) => ({ ...prev, [bookId]: updatedTags }))
   }, [])
 
-  const [filteredBooks, setFilteredBooks] = useState<DashboardBook[] | null>(
-    isNewest ? null : []
-  )
-  const [isFiltering, setIsFiltering] = useState(!isNewest)
+  const [filteredBooks, setFilteredBooks] = useState<DashboardBook[] | null>(null)
+  const isFiltering = !isNewest && filteredBooks === null
 
   useEffect(() => {
     if (isNewest) return
-    setIsFiltering(true)
     const params = new URLSearchParams({ limit: '200' })
     if (status !== 'all') params.set('status', status)
     fetch(`/api/books?${params}`)
@@ -398,8 +395,7 @@ function BookListView({
         setFilteredBooks(books)
       })
       .catch(() => setFilteredBooks([]))
-      .finally(() => setIsFiltering(false))
-  }, [])
+  }, [isNewest, sort, status])
 
   const fetchMore = useCallback(async (cursor: string): Promise<DashboardBook[]> => {
     const params = new URLSearchParams({ limit: '10' })
@@ -408,7 +404,7 @@ function BookListView({
     const res = await fetch(`/api/books?${params}`)
     if (!res.ok) return []
     return res.json()
-  }, [])
+  }, [status])
 
   const getCursor = useCallback((book: DashboardBook) => book._id, [])
 

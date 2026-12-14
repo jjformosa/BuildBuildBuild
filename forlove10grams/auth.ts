@@ -1,12 +1,12 @@
 import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Line from 'next-auth/providers/line'
-import { MongoDBAdapter } from '@auth/mongodb-adapter'
 import { ObjectId } from 'mongodb'
 import clientPromise from './lib/mongodb-client'
+import { mongoAuthAdapter } from './lib/auth-mongodb-adapter'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: MongoDBAdapter(clientPromise),
+  adapter: mongoAuthAdapter(clientPromise),
   providers: [
     Google,
     Line({

@@ -24,9 +24,9 @@ export function Carousel({ urls }: Props) {
 
   useEffect(() => {
     if (!emblaApi) return
-    syncState(emblaApi)
     emblaApi.on('select', syncState)
     emblaApi.on('reInit', syncState)
+    queueMicrotask(() => syncState(emblaApi))
     return () => {
       emblaApi.off('select', syncState)
       emblaApi.off('reInit', syncState)

@@ -21,11 +21,11 @@ export function ReaderList({
   const [removing, setRemoving] = useState<string | null>(null)
 
   const fetchReaders = useCallback(async () => {
-    setError('')
     try {
       const res = await fetch(`/api/books/${bookId}/readers`)
       if (!res.ok) throw new Error()
       setReaders(await res.json())
+      setError('')
     } catch {
       setError('載入失敗，請重新整理')
     } finally {
@@ -35,7 +35,7 @@ export function ReaderList({
 
   useEffect(() => {
     if (shareStatus !== 'shared') return
-    fetchReaders()
+    queueMicrotask(() => { void fetchReaders() })
   }, [shareStatus, fetchReaders])
 
   if (shareStatus !== 'shared') return null
