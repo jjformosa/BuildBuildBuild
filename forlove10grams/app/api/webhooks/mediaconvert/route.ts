@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { dbConnect } from '@/lib/mongoose'
 import Page from '@/lib/models/page'
+import { videoMediaUrl } from '@/lib/sign-media'
 
 const WEBHOOK_SECRET = process.env.MEDIACONVERT_WEBHOOK_SECRET
 
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
     { _id: pageId, bookId },
     {
       transcodingStatus,
-      ...(hlsUrl ? { mediaUrls: [hlsUrl] } : {}),
+      ...(hlsUrl ? { mediaUrls: [videoMediaUrl(hlsUrl, bookId, pageId)] } : {}),
     }
   )
 

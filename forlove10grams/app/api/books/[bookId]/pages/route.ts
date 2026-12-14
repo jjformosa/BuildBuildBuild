@@ -5,7 +5,7 @@ import { dbConnect } from '@/lib/mongoose'
 import Book from '@/lib/models/book'
 import Page from '@/lib/models/page'
 import { canEditBook } from '@/lib/access'
-import { signImageUrl } from '@/lib/sign-media'
+import { signImageUrl, videoMediaUrl } from '@/lib/sign-media'
 import { AUDIO_ENABLED } from '@/lib/features'
 
 export async function GET(
@@ -41,7 +41,9 @@ export async function GET(
       _id: p!._id.toString(),
       type: p!.type,
       content: p!.content ?? '',
-      mediaUrls: p!.type === 'video' ? p!.mediaUrls : p!.mediaUrls.map(signImageUrl),
+      mediaUrls: p!.type === 'video'
+        ? p!.mediaUrls.map((url) => videoMediaUrl(url, bookId, p!._id.toString()))
+        : p!.mediaUrls.map(signImageUrl),
       transcodingStatus: p!.transcodingStatus ?? null,
       durationSec: p!.durationSec ?? null,
       transcriptionStatus: p!.transcriptionStatus ?? null,
