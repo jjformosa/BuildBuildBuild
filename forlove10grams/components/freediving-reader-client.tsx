@@ -1,0 +1,396 @@
+'use client'
+
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
+import dynamic from 'next/dynamic'
+import remarkGfm from 'remark-gfm'
+import { signOut } from 'next-auth/react'
+import { Noto_Sans_TC } from 'next/font/google'
+import type { ReadPageData } from '@/components/read-page-client'
+import { CinemaGallery } from '@/components/cinema-gallery'
+import { VideoPlayer } from '@/components/video-player'
+import { AudioPlayer } from '@/components/audio-player'
+import { BookCloseEnding } from '@/components/book-close-ending'
+import { useReadProgressActive } from '@/hooks/use-read-progress-active'
+import { useBackgroundPlaylist } from '@/hooks/use-background-playlist'
+import { resolveSlots } from '@/lib/resolve-slots'
+import { splitPageHeading, formatPageDate } from '@/lib/page-heading'
+import './freediving-reader.css'
+
+const notoSansTC = Noto_Sans_TC({
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  preload: false,
+})
+
+const ReactMarkdown = dynamic(() => import('react-markdown'), { ssr: false, loading: () => null })
+
+type Props = {
+  bookId: string
+  bookTitle: string
+  initialPages: ReadPageData[]
+  totalCount: number
+  viewerNickname: string | null
+  viewerMyNickname: string | null
+  hasLiked: boolean
+  likeCount: number
+  isEditor?: boolean
+  editorLetter?: string | null
+  creatorName?: string | null
+  canMessage?: boolean
+  initialMessage?: string | null
+  messageCreatorName?: string
+  messageEditorName?: string | null
+  backgroundPlaylist?: { playlistId: string } | null
+}
+
+const FETCH_BATCH = 20
+
+/** Photo that fades in whenever it is (re)mounted — callers key it by src. */
+function FadePhoto({ src, onClick }: { src: string; onClick: () => void }) {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setVisible(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className={`fd-photo${visible ? ' is-visible' : ''}`}
+      onClick={onClick}
+      draggable={false}
+    />
+  )
+}
+
+export function FreedivingReaderClient({
+  bookId, bookTitle, initialPages, totalCount,
+  viewerNickname, viewerMyNickname, hasLiked, likeCount, isEditor, editorLetter, creatorName,
+  canMessage, initialMessage, messageCreatorName, messageEditorName, backgroundPlaylist,
+}: Props) {
+  // ── CloudFront signed cookie (needed by video) ───────────────────────────────
+  const [tokenReady, setTokenReady] = useState(false)
+  useEffect(() => {
+    fetch(`/api/books/${bookId}/read-token`)
+      .then((r) => { if (r.ok) setTokenReady(true) })
+      .catch(() => {})
+  }, [bookId])
+
+  // ── Load every page up front: the depth nav needs the full list ──────────────
+  const [pages, setPages] = useState<ReadPageData[]>(initialPages)
+  const [allLoaded, setAllLoaded] = useState(initialPages.length >= totalCount)
+  useEffect(() => {
+    if (initialPages.length >= totalCount) return
+    let cancelled = false
+    ;(async () => {
+      let acc = initialPages
+      while (!cancelled && acc.length < totalCount) {
+        const params = new URLSearchParams({ limit: String(FETCH_BATCH) })
+        params.set('after', acc[acc.length - 1]._id)
+        const res = await fetch(`/api/books/${bookId}/pages?${params}`).catch(() => null)
+        if (!res?.ok) break
+        const next: ReadPageData[] = await res.json()
+        if (next.length === 0) break
+        acc = [...acc, ...next]
+        if (!cancelled) setPages(acc)
+      }
+      if (!cancelled) setAllLoaded(true)
+    })()
+    return () => { cancelled = true }
+  }, [bookId, initialPages, totalCount])
+
+  // ── Navigation state ─────────────────────────────────────────────────────────
+  // activeIndex === pages.length means the ending screen.
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [photoIdx, setPhotoIdx] = useState(0)
+  const [expanded, setExpanded] = useState(false)
+  const [galleryOpen, setGalleryOpen] = useState(false)
+
+  const isEnding = allLoaded && pages.length > 0 && activeIndex >= pages.length
+  const page = isEnding ? null : pages[Math.min(activeIndex, pages.length - 1)] ?? null
+  const activePageId = page?._id ?? (isEnding ? pages[pages.length - 1]?._id ?? null : null)
+
+  const goTo = useCallback((index: number) => {
+    setActiveIndex(index)
+    setPhotoIdx(0)
+    setExpanded(false)
+  }, [])
+
+  const readPageIds = useReadProgressActive(bookId, page?._id ?? null)
+  const readSet = useMemo(() => new Set(readPageIds), [readPageIds])
+
+  // ── Background playlist ──────────────────────────────────────────────────────
+  const playlistPages = useMemo(
+    () => pages.map((p) => ({ _id: p._id, playlistTrackIndex: p.playlistTrackIndex ?? null })),
+    [pages],
+  )
+  const playlist = useBackgroundPlaylist({
+    playlistId: backgroundPlaylist?.playlistId ?? null,
+    activePageId,
+    pages: playlistPages,
+  })
+  const [showPlaylistIntro, setShowPlaylistIntro] = useState(() => Boolean(backgroundPlaylist))
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
+
+  async function handleExit() {
+    setShowExitConfirm(false)
+    await signOut({ callbackUrl: '/login' })
+  }
+
+  // ── Derived display data ─────────────────────────────────────────────────────
+  const { title, body } = useMemo(() => {
+    if (!page) return { title: '', body: '' }
+    return splitPageHeading(resolveSlots(page.content, viewerNickname, viewerMyNickname), activeIndex + 1)
+  }, [page, activeIndex, viewerNickname, viewerMyNickname])
+  const dateText = formatPageDate(page?.happenedAt)
+  const photos = useMemo(() => (page?.type === 'carousel' ? page.mediaUrls : []), [page])
+  const safePhotoIdx = Math.min(photoIdx, Math.max(photos.length - 1, 0))
+
+  // ── Keyboard: ↑/↓ pages, ←/→ photos ──────────────────────────────────────────
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (galleryOpen || showExitConfirm || showPlaylistIntro) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      const last = allLoaded ? pages.length : pages.length - 1
+      if (e.key === 'ArrowDown') { e.preventDefault(); goTo(Math.min(activeIndex + 1, last)) }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); goTo(Math.max(activeIndex - 1, 0)) }
+      else if (photos.length > 1 && e.key === 'ArrowRight') setPhotoIdx((safePhotoIdx + 1) % photos.length)
+      else if (photos.length > 1 && e.key === 'ArrowLeft') setPhotoIdx((safePhotoIdx - 1 + photos.length) % photos.length)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [galleryOpen, showExitConfirm, showPlaylistIntro, allLoaded, pages.length, activeIndex, goTo, photos.length, safePhotoIdx])
+
+  // BookCloseEnding requires a scroll container for its scroll trigger; unused with playOnMount.
+  const endingScrollRef = useRef<HTMLElement | null>(null)
+
+  return (
+    <div className={`fd-root ${notoSansTC.className}`}>
+      <div className="fd-ambient" aria-hidden />
+
+      {backgroundPlaylist && (
+        <div
+          style={{ position: 'fixed', left: -9999, top: -9999, width: 300, height: 300, pointerEvents: 'none' }}
+          aria-hidden
+        >
+          <div id={playlist.containerId} />
+        </div>
+      )}
+
+      <main className="fd-reader">
+        <div className="fd-top">
+          <button className="fd-brand" type="button" aria-label="離開並登出" onClick={() => setShowExitConfirm(true)}>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="m15 4-8 8 8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{bookTitle}</span>
+          </button>
+          {backgroundPlaylist && (
+            <button
+              className="fd-music"
+              type="button"
+              onClick={playlist.toggle}
+              disabled={!playlist.isReady}
+              aria-pressed={playlist.isPlaying}
+              aria-label={!playlist.isReady ? '背景音樂準備中' : playlist.isPlaying ? '暫停背景音樂' : '播放背景音樂'}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        <div className="fd-grid">
+          {!isEnding && (
+            <header className="fd-heading">
+              <div>
+                <h1>{title}</h1>
+                <div className="fd-meta" aria-label="訓練資訊">
+                  {dateText && (
+                    <span className="fd-meta-item">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                        <path d="M5 4v3m14-3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13H4V7a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                      </svg>
+                      <time dateTime={page?.happenedAt ?? undefined}>{dateText}</time>
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="fd-counter" aria-label="目前頁數">
+                <strong>{activeIndex + 1}</strong><span>/</span><span>{totalCount}</span>
+              </div>
+            </header>
+          )}
+
+          <nav className="fd-depth" aria-label="Book Pages">
+            <svg className="fd-water" viewBox="0 0 32 24" fill="none" aria-hidden>
+              <path d="M1 5c4-4 8 4 15 0s11 4 15 0M1 12c4-4 8 4 15 0s11 4 15 0M1 19c4-4 8 4 15 0s11 4 15 0" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+            <div className="fd-depth-line">
+              {pages.map((p, i) => (
+                <button
+                  key={p._id}
+                  type="button"
+                  className="fd-dot"
+                  data-read={readSet.has(p._id)}
+                  aria-label={`前往第 ${i + 1} 頁`}
+                  aria-current={i === activeIndex ? 'step' : undefined}
+                  onClick={() => goTo(i)}
+                />
+              ))}
+              {allLoaded && pages.length > 0 && (
+                <button
+                  type="button"
+                  className="fd-dot fd-dot-end"
+                  aria-label="前往結尾"
+                  aria-current={isEnding ? 'step' : undefined}
+                  onClick={() => goTo(pages.length)}
+                >
+                  ★
+                </button>
+              )}
+            </div>
+          </nav>
+
+          {isEnding ? (
+            <section className="fd-ending" aria-label="結尾">
+              <BookCloseEnding
+                bookId={bookId}
+                lastPageId={pages[pages.length - 1]._id}
+                scrollContainerRef={endingScrollRef}
+                playOnMount
+                hasLiked={hasLiked}
+                likeCount={likeCount}
+                isEditor={isEditor}
+                editorLetter={editorLetter}
+                creatorName={creatorName}
+                canMessage={canMessage}
+                initialMessage={initialMessage}
+                messageCreatorName={messageCreatorName}
+                messageEditorName={messageEditorName}
+              />
+            </section>
+          ) : page ? (
+            <>
+              <section className="fd-media" aria-label="Page 媒體">
+                <div className="fd-frame">
+                  {photos.length > 0 ? (
+                    <>
+                      <FadePhoto key={photos[safePhotoIdx]} src={photos[safePhotoIdx]} onClick={() => setGalleryOpen(true)} />
+                      <button
+                        className="fd-fs"
+                        type="button"
+                        aria-label="全螢幕瀏覽照片"
+                        onClick={() => setGalleryOpen(true)}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                          <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                    </>
+                  ) : page.type === 'audio' && page.mediaUrls[0] ? (
+                    <div className="fd-av"><AudioPlayer url={page.mediaUrls[0]} durationSec={page.durationSec} /></div>
+                  ) : page.type === 'video' && page.mediaUrls[0] ? (
+                    <div className="fd-av">
+                      <VideoPlayer url={page.mediaUrls[0]} transcodingStatus={page.transcodingStatus} tokenReady={tokenReady} />
+                    </div>
+                  ) : (
+                    <span className="fd-frame-empty">這一頁沒有媒體</span>
+                  )}
+                </div>
+                <div className="fd-dots" aria-label="照片選擇">
+                  {photos.length > 1 &&
+                    photos.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className="fd-cdot"
+                        aria-label={`查看第 ${i + 1} 張照片`}
+                        aria-current={i === safePhotoIdx}
+                        onClick={() => setPhotoIdx(i)}
+                      />
+                    ))}
+                </div>
+              </section>
+
+              <aside className={`fd-panel${expanded ? ' is-expanded' : ''}`} aria-label="閱讀內容">
+                <span className="fd-handle" aria-hidden />
+                <button
+                  className="fd-drawer-toggle"
+                  type="button"
+                  aria-label={expanded ? '收起文字面板' : '展開文字面板'}
+                  onClick={() => setExpanded((v) => !v)}
+                />
+                <div className="fd-tabs" role="tablist" aria-label="內容種類">
+                  {/* Phase 1: only the activity record exists. Coach feedback joins here once Page gets a feedback field. */}
+                  <button className="fd-tab" type="button" role="tab" aria-selected="true">活動紀錄</button>
+                </div>
+                <article className="fd-copy" aria-live="polite">
+                  {body ? (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
+                  ) : (
+                    <p className="fd-copy-empty">這一頁沒有文字紀錄。</p>
+                  )}
+                </article>
+                <button
+                  className="fd-expand"
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded((v) => !v)}
+                >
+                  <span>{expanded ? '收起全文' : '展開全文'}</span>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </aside>
+            </>
+          ) : null}
+        </div>
+      </main>
+
+      {galleryOpen && photos.length > 0 && (
+        <CinemaGallery urls={photos} initialIndex={safePhotoIdx} onClose={() => setGalleryOpen(false)} />
+      )}
+
+      {backgroundPlaylist && showPlaylistIntro && (
+        <div className="fd-sheet-backdrop">
+          <div className="fd-sheet" role="dialog" aria-modal="true" aria-label="背景音樂">
+            <h2>這本書設定了背景音樂</h2>
+            <p>點「開始播放」即可解鎖自動播放，播放前請留意目前的音量。</p>
+            <div className="fd-sheet-actions">
+              <button
+                className="fd-btn fd-btn-primary"
+                type="button"
+                disabled={!playlist.isReady}
+                onClick={() => { setShowPlaylistIntro(false); playlist.play() }}
+              >
+                {!playlist.isReady && <span className="fd-spin" aria-hidden />}
+                {playlist.isReady ? '開始播放' : '準備中…'}
+              </button>
+              <button className="fd-btn fd-btn-ghost" type="button" onClick={() => setShowPlaylistIntro(false)}>
+                先不用，稍後再開
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showExitConfirm && (
+        <div className="fd-sheet-backdrop" onClick={() => setShowExitConfirm(false)}>
+          <div className="fd-sheet" role="dialog" aria-modal="true" aria-label="離開並登出" onClick={(e) => e.stopPropagation()}>
+            <h2>離開並登出</h2>
+            <p>將會登出帳號並前往登入頁面。</p>
+            <div className="fd-sheet-actions">
+              <button className="fd-btn fd-btn-primary" type="button" onClick={handleExit}>確認登出</button>
+              <button className="fd-btn fd-btn-ghost" type="button" onClick={() => setShowExitConfirm(false)}>取消</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -11,7 +11,8 @@ import BookLike from '@/lib/models/book-like'
 import BookReader from '@/lib/models/book-reader'
 import BookMessage from '@/lib/models/book-message'
 import { canEditBook } from '@/lib/access'
-import { ReadPageClient, type ReadPageData } from '@/components/read-page-client'
+import type { ReadPageData } from '@/components/read-page-client'
+import { FreedivingReaderClient } from '@/components/freediving-reader-client'
 
 export default async function ReadBookPage({
   params,
@@ -95,10 +96,11 @@ export default async function ReadBookPage({
     transcodingStatus: p.transcodingStatus ?? null,
     durationSec: p.durationSec ?? null,
     playlistTrackIndex: p.playlistTrackIndex ?? null,
+    happenedAt: p.happenedAt ? p.happenedAt.toISOString().slice(0, 10) : null,
   }))
 
   return (
-    <ReadPageClient
+    <FreedivingReaderClient
       bookId={bookId}
       bookTitle={book.title}
       initialPages={initialPages}

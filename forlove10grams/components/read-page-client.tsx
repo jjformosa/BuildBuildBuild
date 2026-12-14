@@ -30,6 +30,7 @@ export type ReadPageData = {
   transcodingStatus?: 'pending' | 'processing' | 'ready' | 'error' | null
   durationSec?: number | null
   playlistTrackIndex?: number | null
+  happenedAt?: string | null
 }
 
 type Props = {

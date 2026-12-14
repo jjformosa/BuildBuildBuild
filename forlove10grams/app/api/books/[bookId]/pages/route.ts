@@ -46,6 +46,7 @@ export async function GET(
       durationSec: p!.durationSec ?? null,
       transcriptionStatus: p!.transcriptionStatus ?? null,
       playlistTrackIndex: p!.playlistTrackIndex ?? null,
+      happenedAt: p!.happenedAt ? p!.happenedAt.toISOString().slice(0, 10) : null,
     }))
 
   return Response.json(sorted)

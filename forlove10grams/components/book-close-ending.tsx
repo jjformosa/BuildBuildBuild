@@ -25,6 +25,7 @@ export function BookCloseEnding({
   initialMessage,
   messageCreatorName,
   messageEditorName,
+  playOnMount,
 }: {
   bookId: string
   lastPageId: string
@@ -38,11 +39,20 @@ export function BookCloseEnding({
   initialMessage?: string | null
   messageCreatorName?: string
   messageEditorName?: string | null
+  /** Play the closing animation immediately instead of waiting for the last page to scroll into view. */
+  playOnMount?: boolean
 }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const playedRef = useRef(false)
 
   useEffect(() => {
+    if (playOnMount) {
+      if (playedRef.current) return
+      playedRef.current = true
+      setPhase('closing')
+      const t = setTimeout(() => setPhase('opened'), CLOSE_DURATION_MS + HOLD_MS)
+      return () => { clearTimeout(t); playedRef.current = false }
+    }
     const root = scrollContainerRef.current
     const target = document.getElementById(lastPageId)
     if (!root || !target) return
@@ -61,7 +71,7 @@ export function BookCloseEnding({
     )
     io.observe(target)
     return () => io.disconnect()
-  }, [lastPageId, scrollContainerRef])
+  }, [lastPageId, scrollContainerRef, playOnMount])
 
   const closed = phase === 'closing'
   const coverTransition = `transform ${CLOSE_DURATION_MS}ms cubic-bezier(0.65, 0, 0.35, 1)${
