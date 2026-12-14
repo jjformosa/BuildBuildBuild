@@ -9,6 +9,7 @@
   --cyan-deep: #2b9da9;
   --rail: #b4cbd0;
   --radius: 22px;
+  --fd-frame-h: clamp(360px, 52vh, 455px);
 
   position: relative;
   min-width: 320px;
@@ -94,8 +95,8 @@
 /* depth nav */
 .fd-depth {
   position: relative; left: 13px; display: flex; grid-column: 1; grid-row: 2;
-  flex-direction: column; align-items: center; align-self: center;
-  height: 330px; padding-top: 2px;
+  flex-direction: column; align-items: center; align-self: start;
+  height: var(--fd-frame-h); padding-top: 2px;
 }
 .fd-water { width: 31px; margin-bottom: 9px; color: var(--cyan); }
 .fd-depth-line {
@@ -128,7 +129,7 @@
 .fd-media { grid-column: 2; grid-row: 2; min-width: 0; }
 .fd-frame {
   position: relative; display: grid; width: 100%;
-  height: min(52vh, 455px); min-height: 360px; overflow: hidden;
+  height: var(--fd-frame-h); overflow: hidden;
   border: 1px solid rgba(70, 137, 157, 0.17); border-radius: var(--radius);
   background: #10475a; place-items: center; isolation: isolate;
 }
@@ -258,7 +259,7 @@
   }
   .fd-water { width: 29px; margin-bottom: 6px; }
   .fd-media { grid-column: 2; grid-row: 2; }
-  .fd-frame { height: auto; min-height: 0; aspect-ratio: 0.665; border-radius: 17px; background: #15495c; }
+  .fd-frame { height: auto; aspect-ratio: 0.665; max-height: 68dvh; border-radius: 17px; background: #15495c; }
   .fd-photo { object-fit: cover; }
   .fd-fs { right: 7px; bottom: 7px; width: 43px; height: 43px; }
   .fd-dots { gap: 33px; padding-top: 16px; }
