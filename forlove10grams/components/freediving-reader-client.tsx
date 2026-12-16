@@ -288,8 +288,14 @@ export function FreedivingReaderClient({
           )}
 
           <nav className="fd-depth" aria-label="Book Pages">
-            <svg className="fd-water" viewBox="0 0 32 24" fill="none" aria-hidden>
-              <path d="M1 5c4-4 8 4 15 0s11 4 15 0M1 12c4-4 8 4 15 0s11 4 15 0M1 19c4-4 8 4 15 0s11 4 15 0" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            <svg className="fd-buoy" viewBox="0 0 48 48" fill="none" aria-hidden>
+              <g stroke="#f2fbfc" strokeWidth="3" strokeLinecap="round" opacity=".9">
+                <path d="M24 2.5v3M42.5 10.2l-2.1 2.1M45.5 24h-3M5.5 24h3M5.5 10.2l2.1 2.1M24 45.5v-3" />
+              </g>
+              <circle cx="24" cy="24" r="17" stroke="#f2fbfc" strokeWidth="7" />
+              <circle cx="24" cy="24" r="17" stroke="#ff8a3d" strokeWidth="7" pathLength="100" strokeDasharray="12.5 12.5" strokeDashoffset="-6.25" />
+              <circle cx="24" cy="24" r="13.4" fill="#032a38" />
+              <path d="M15 21.5c2-2.4 4-2.4 6 0s4 2.4 6 0 4-2.4 6 0M16.5 27.5c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0" stroke="#49d0da" strokeWidth="2" strokeLinecap="round" />
             </svg>
             <div className="fd-depth-line">
               {pages.map((p, i) => (
@@ -320,6 +326,12 @@ export function FreedivingReaderClient({
                 {atEnd ? '★' : ''}
               </span>
             </div>
+            <svg className="fd-weight" viewBox="0 0 28 32" aria-hidden>
+              <circle cx="14" cy="5" r="3.6" fill="none" stroke="#b4cbd0" strokeWidth="2" />
+              <path d="M7.5 11h13l4 18.5a1.5 1.5 0 0 1-1.5 1.8H5a1.5 1.5 0 0 1-1.5-1.8Z" fill="#9db6be" />
+              <path d="M7.5 11h13l.9 4H6.6Z" fill="#c7d9de" />
+              <path d="M9 22h10" stroke="#6f8d97" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
           </nav>
 
           {isEnding ? (

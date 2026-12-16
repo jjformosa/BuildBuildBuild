@@ -38,7 +38,7 @@ export function LoginSection({ redirectTo }: Props) {
             <b />
             <b />
           </div>
-          下潛中…
+          咕嚕嚕…
         </div>
       ) : (
         <>
