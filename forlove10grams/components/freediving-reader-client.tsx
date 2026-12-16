@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useCallback, useEffect, type CSSProperties } from 'react'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import remarkGfm from 'remark-gfm'
 import { signOut } from 'next-auth/react'
 import { Noto_Sans_TC } from 'next/font/google'
@@ -242,7 +243,7 @@ export function FreedivingReaderClient({
 
       <main ref={readerRef} className="fd-reader">
         <div className="fd-top">
-          <button className="fd-brand" type="button" aria-label="離開並登出" onClick={() => setShowExitConfirm(true)}>
+          <button className="fd-brand" type="button" aria-label="離開這本書" onClick={() => setShowExitConfirm(true)}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="m15 4-8 8 8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -336,6 +337,9 @@ export function FreedivingReaderClient({
                 messageCreatorName={messageCreatorName}
                 messageEditorName={messageEditorName}
               />
+              <div className="fd-ending-back">
+                <Link className="fd-btn fd-btn-outline" href="/dashboard">回到書單</Link>
+              </div>
             </section>
           ) : page ? (
             <>
@@ -445,11 +449,12 @@ export function FreedivingReaderClient({
 
       {showExitConfirm && (
         <div className="fd-sheet-backdrop" onClick={() => setShowExitConfirm(false)}>
-          <div className="fd-sheet" role="dialog" aria-modal="true" aria-label="離開並登出" onClick={(e) => e.stopPropagation()}>
-            <h2>離開並登出</h2>
-            <p>將會登出帳號並前往登入頁面。</p>
+          <div className="fd-sheet" role="dialog" aria-modal="true" aria-label="離開這本書" onClick={(e) => e.stopPropagation()}>
+            <h2>離開這本書</h2>
+            <p>回到書單，或登出帳號。</p>
             <div className="fd-sheet-actions">
-              <button className="fd-btn fd-btn-primary" type="button" onClick={handleExit}>確認登出</button>
+              <Link className="fd-btn fd-btn-primary" href="/dashboard">回到書單</Link>
+              <button className="fd-btn fd-btn-outline" type="button" onClick={handleExit}>登出</button>
               <button className="fd-btn fd-btn-ghost" type="button" onClick={() => setShowExitConfirm(false)}>取消</button>
             </div>
           </div>
