@@ -100,7 +100,16 @@
   height: var(--fd-frame-h); padding-top: 2px;
 }
 .fd-buoy { width: 50px; margin: -3px 0 -1px; flex: none; }
-.fd-weight { width: 28px; margin-top: 1px; flex: none; }
+.fd-weight {
+  position: relative; display: block; width: 28px; margin-top: 12px; padding: 0; flex: none;
+  background: transparent; line-height: 0; cursor: pointer;
+  transition: filter 200ms ease, scale 200ms ease;
+}
+.fd-weight svg { display: block; width: 100%; }
+.fd-weight::after { position: absolute; inset: -8px; content: ''; } /* bigger tap target */
+.fd-weight:hover:not(:disabled) { filter: brightness(1.2); scale: 1.08; }
+.fd-weight:disabled { cursor: default; opacity: 0.6; }
+.fd-weight[aria-current='step'] { filter: drop-shadow(0 0 7px rgba(73, 208, 218, 0.85)) brightness(1.15); }
 .fd-depth-line { position: relative; flex: 1; width: 100%; }
 .fd-depth-line::before {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
@@ -118,12 +127,6 @@
 .fd-dot[data-read='true'] { background: #6fd6de; }
 .fd-dot:hover { background: #fff; scale: 1.25; }
 .fd-dot[aria-current='step'] { opacity: 0; }
-.fd-dot-end {
-  display: grid; place-items: center; width: 15px; height: 15px;
-  background: transparent; color: #adc0c6; font-size: 11px; line-height: 1;
-}
-.fd-dot-end:hover { background: transparent; color: #fff; }
-.fd-dot-end[aria-current='step'] { opacity: 0; }
 /* the glowing diver slides along the line instead of swapping dots */
 .fd-diver {
   z-index: 2; display: grid; place-items: center; width: 17px; height: 17px; pointer-events: none;
@@ -300,7 +303,7 @@
     height: auto; min-height: 355px; padding: 4px 0 6px;
   }
   .fd-buoy { width: 42px; }
-  .fd-weight { width: 25px; }
+  .fd-weight { width: 25px; margin-top: 10px; }
   .fd-media { grid-column: 2; grid-row: 2; }
   .fd-frame { height: auto; aspect-ratio: 0.665; max-height: 68dvh; border-radius: 17px; background: #15495c; }
   .fd-photo { object-fit: cover; }

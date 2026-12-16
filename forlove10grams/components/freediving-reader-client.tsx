@@ -310,28 +310,24 @@ export function FreedivingReaderClient({
                   onClick={() => goTo(i)}
                 />
               ))}
-              {allLoaded && pages.length > 0 && (
-                <button
-                  type="button"
-                  className="fd-dot fd-dot-end"
-                  style={{ top: slotTop(totalCount) }}
-                  aria-label="前往結尾"
-                  aria-current={activeIndex >= pages.length ? 'step' : undefined}
-                  onClick={() => goTo(pages.length)}
-                >
-                  ★
-                </button>
-              )}
-              <span className="fd-diver" style={{ top: slotTop(activeIndex) }} aria-hidden>
-                {atEnd ? '★' : ''}
-              </span>
+              <span className="fd-diver" style={{ top: slotTop(activeIndex) }} aria-hidden />
             </div>
-            <svg className="fd-weight" viewBox="0 0 28 32" aria-hidden>
-              <circle cx="14" cy="5" r="3.6" fill="none" stroke="#b4cbd0" strokeWidth="2" />
-              <path d="M7.5 11h13l4 18.5a1.5 1.5 0 0 1-1.5 1.8H5a1.5 1.5 0 0 1-1.5-1.8Z" fill="#9db6be" />
-              <path d="M7.5 11h13l.9 4H6.6Z" fill="#c7d9de" />
-              <path d="M9 22h10" stroke="#6f8d97" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
+            {/* The ballast weight at the bottom of the line is the way to the ending. */}
+            <button
+              type="button"
+              className="fd-weight"
+              disabled={!allLoaded || pages.length === 0}
+              aria-label="前往結尾"
+              aria-current={atEnd ? 'step' : undefined}
+              onClick={() => goTo(pages.length)}
+            >
+              <svg viewBox="0 0 28 32" aria-hidden>
+                <circle cx="14" cy="5" r="3.6" fill="none" stroke="#b4cbd0" strokeWidth="2" />
+                <path d="M7.5 11h13l4 18.5a1.5 1.5 0 0 1-1.5 1.8H5a1.5 1.5 0 0 1-1.5-1.8Z" fill="#9db6be" />
+                <path d="M7.5 11h13l.9 4H6.6Z" fill="#c7d9de" />
+                <path d="M9 22h10" stroke="#6f8d97" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
           </nav>
 
           {isEnding ? (
