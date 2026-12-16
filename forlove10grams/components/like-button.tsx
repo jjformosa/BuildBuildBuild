@@ -1,160 +1,96 @@
 'use client'
 
 import { useState } from 'react'
+import './diving-like.css'
 
-function getGramLevel(count: number) {
-  if (count >= 10) return 4
-  if (count >= 5) return 3
-  if (count >= 3) return 2
-  if (count >= 1) return 1
-  return 0
-}
+// Order in which fin pairs appear around the buoy (degrees clockwise from the top).
+const FIN_ANGLES = [45, 315, 135, 225]
+const MAX_FINS = FIN_ANGLES.length
+
+const BLADE = (
+  <>
+    <path d="M-3.5 2L-9 -26Q0 -40 9 -26L3.5 2Z" fill="#2b9da9" stroke="#8ff0f6" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M0 0V-30" stroke="#8ff0f6" strokeWidth="1.2" opacity=".7" />
+  </>
+)
 
 export function LikeButton({
   bookId,
   initialHasLiked,
   initialLikeCount,
+  onCountChange,
 }: {
   bookId: string
   initialHasLiked: boolean
   initialLikeCount: number
+  /** Called with the latest total whenever it changes (optimistic and confirmed). */
+  onCountChange?: (count: number) => void
 }) {
   const [liked, setLiked] = useState(initialHasLiked)
   const [likeCount, setLikeCount] = useState(initialLikeCount)
   const [pending, setPending] = useState(false)
 
+  const apply = (nextLiked: boolean, nextCount: number) => {
+    setLiked(nextLiked)
+    setLikeCount(nextCount)
+    onCountChange?.(nextCount)
+  }
+
   const toggle = async () => {
     if (pending) return
+    const prevLiked = liked
+    const prevCount = likeCount
     const next = !liked
-    const nextCount = Math.max(0, likeCount + (next ? 1 : -1))
-    setLiked(next)
-    setLikeCount(nextCount)
+    apply(next, Math.max(0, likeCount + (next ? 1 : -1)))
     setPending(true)
     try {
       const res = await fetch(`/api/books/${bookId}/like`, { method: 'POST' })
       if (!res.ok) throw new Error('failed')
       const data: { liked: boolean; likeCount: number } = await res.json()
-      setLiked(data.liked)
-      setLikeCount(data.likeCount)
+      apply(data.liked, data.likeCount)
     } catch {
-      setLiked(!next)
-      setLikeCount(likeCount)
+      apply(prevLiked, prevCount)
     } finally {
       setPending(false)
     }
   }
 
-  const gramLevel = getGramLevel(likeCount)
-  const needleAngle = [-42, -21, 0, 21, 42][gramLevel]
-  const gramLabel = likeCount >= 10 ? '10g+' : `${likeCount}g`
+  const capped = likeCount >= 10
+  const others = likeCount - (liked ? 1 : 0)
+  const sub = liked
+    ? others > 0 ? `你和另外 ${others} 位想再下水` : '你是第一位潛伴'
+    : likeCount > 0 ? `已有 ${likeCount} 位想一起下水` : '還沒有人，你當第一位'
 
   return (
-    <button
-      onClick={toggle}
-      disabled={pending}
-      aria-pressed={liked}
-      className="group flex flex-col items-center gap-3 rounded-xl border border-border/70 bg-card/60 px-6 py-5 text-primary shadow-sm transition-all duration-200 hover:border-primary/35 hover:bg-card disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
-    >
-      <span className="relative block h-[118px] w-[132px]" aria-hidden>
-        <svg viewBox="0 0 132 118" className="h-full w-full overflow-visible">
-          <path
-            d="M20 22h92"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M32 26h68l-6 12H38Z"
-            fill="#fffaf0"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M66 38v10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M35 104h62a8 8 0 0 0 8-8V70a31 31 0 0 0-31-31H58a31 31 0 0 0-31 31v26a8 8 0 0 0 8 8Z"
-            fill="currentColor"
-            opacity="0.12"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            d="M43 79a23 23 0 0 1 46 0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-          {[
-            ['M43 79l-8 2', '0', 35, 91],
-            ['M50 64l-6-6', '1', 44, 56],
-            ['M66 56v-9', '3', 66, 43],
-            ['M82 64l6-6', '5', 88, 56],
-            ['M89 79l8 2', '10+', 98, 91],
-          ].map(([path, mark, x, y]) => (
-            <g key={path}>
-              <path
-                d={String(path)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-                opacity="0.72"
-              />
-              <text
-                x={Number(x)}
-                y={Number(y)}
-                textAnchor="middle"
-                className="fill-foreground/70 text-[7px] font-bold"
-              >
-                {mark}
-              </text>
+    <button type="button" onClick={toggle} disabled={pending} aria-pressed={liked} className="dlk">
+      <svg viewBox="0 0 240 240" aria-hidden>
+        <g className="dlk-bob">
+          <path d="M120 178Q110 202 120 228" fill="none" stroke="#7fa0aa" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="120" cy="230" r="4" fill="#7fa0aa" />
+          {FIN_ANGLES.map((angle, i) => (
+            <g key={angle} transform={`rotate(${angle} 120 120) translate(120 ${120 - 63})`}>
+              <g className={`dlk-fin${i < Math.min(likeCount, MAX_FINS) ? ' is-on' : ''}`}>
+                <g transform="translate(-9 0) rotate(-7)">{BLADE}</g>
+                <g transform="translate(9 0) rotate(7)">{BLADE}</g>
+              </g>
             </g>
           ))}
-          <path
-            d="M66 79 66 59"
-            fill="none"
-            stroke="#c4788a"
-            strokeWidth="4"
-            strokeLinecap="round"
-            style={{
-              transformBox: 'fill-box',
-              transformOrigin: '50% 100%',
-              transform: `rotate(${needleAngle}deg)`,
-              transition: 'transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-            }}
+          <circle cx="120" cy="120" r="56" fill="none" stroke="#f2fbfc" strokeWidth="18" />
+          <circle
+            cx="120" cy="120" r="56" fill="none" stroke="#ff8a3d" strokeWidth="18"
+            pathLength={100} strokeDasharray="12.5 12.5" strokeDashoffset={-6.25}
           />
-          <circle cx="66" cy="79" r="6" fill="#fffaf0" stroke="currentColor" strokeWidth="3" />
-          <path
-            d="M66 97c-8-6-13-10-13-16a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 6-5 10-13 16Z"
-            fill={liked ? '#c4788a' : 'none'}
-            stroke={liked ? '#c4788a' : 'currentColor'}
-            strokeWidth="3"
-            className="transition-all duration-200"
-          />
-          <text x="66" y="113" textAnchor="middle" className="fill-primary text-[12px] font-bold">
-            {gramLabel}
+          <circle cx="120" cy="120" r="47" fill="#032a38" />
+          <text x="120" y="132" textAnchor="middle" fill="#f2fbfc" fontSize={capped ? 32 : 40} fontWeight={800}>
+            {capped ? '10+' : likeCount}
           </text>
-        </svg>
-        {liked && (
-          <span className="absolute left-1/2 top-[22px] h-8 w-8 -translate-x-1/2 rounded-full border border-gold/50 animate-[ping_0.7s_ease-out_1]" />
-        )}
-      </span>
-      <span className="text-sm font-semibold tracking-wide text-foreground">
-        {liked ? '已加上一克心意' : '把愛加一克'}
-      </span>
-      <span className="max-w-44 text-center text-xs leading-relaxed text-muted-foreground">
-        {liked
-          ? `這本書已累積 ${gramLabel} 心意`
-          : '讀完後，放上你的 1g'}
-      </span>
+          <text x="120" y="152" textAnchor="middle" fill="#a8bdc4" fontSize="11" letterSpacing="2">
+            位潛伴
+          </text>
+        </g>
+      </svg>
+      <strong>下一次，陪我潛行嗎</strong>
+      <small>{sub}</small>
     </button>
   )
 }

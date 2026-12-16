@@ -1,6 +1,9 @@
 /* Freediving reader theme — ported from docs/samples/freediving-reader-prototype.html.
    Every selector is scoped under .fd-root so nothing leaks to other pages. */
 
+/* Depth: 0 = surface, 1 = deepest. Registered so the colours below can transition smoothly. */
+@property --fd-depth { syntax: '<number>'; inherits: true; initial-value: 0; }
+
 .fd-root {
   --abyss: #001721;
   --line: #236078;
@@ -10,14 +13,20 @@
   --rail: #b4cbd0;
   --radius: 22px;
   --fd-frame-h: clamp(360px, 52vh, 455px);
+  --fd-depth: 0;
 
   position: relative;
   min-width: 320px;
   min-height: 100dvh;
   overflow-x: hidden;
+  background: #0b4a60;
   background:
-    radial-gradient(circle at 54% 10%, rgba(21, 101, 124, 0.13), transparent 32%),
-    linear-gradient(180deg, #001923 0%, var(--abyss) 70%);
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, #0e6a82, #022c3c calc(var(--fd-depth) * 100%)) 0%,
+      color-mix(in oklab, #04384a, #000e15 calc(var(--fd-depth) * 100%)) 100%
+    ) fixed;
+  transition: --fd-depth 1100ms ease;
   color: var(--foam);
   font-family: var(--fd-font), 'Noto Sans TC', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -30,14 +39,6 @@
 
 .fd-root button { border: 0; color: inherit; font: inherit; }
 .fd-root button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-
-.fd-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.fd-ambient::before {
-  position: absolute; top: -30%; left: 35%; width: 42vw; height: 90vh;
-  background: linear-gradient(168deg, rgba(74, 211, 222, 0.09), transparent 50%);
-  clip-path: polygon(15% 0, 100% 0, 54% 100%, 0 100%);
-  content: ''; filter: blur(10px);
-}
 
 .fd-reader {
   position: relative; z-index: 1;
@@ -99,31 +100,36 @@
   height: var(--fd-frame-h); padding-top: 2px;
 }
 .fd-water { width: 31px; margin-bottom: 9px; color: var(--cyan); }
-.fd-depth-line {
-  position: relative; display: flex; flex: 1; flex-direction: column;
-  align-items: center; justify-content: space-between; width: 100%; padding: 10px 0;
-}
+.fd-depth-line { position: relative; flex: 1; width: 100%; }
 .fd-depth-line::before {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
   background: var(--rail); content: ''; opacity: 0.9;
 }
+.fd-dot, .fd-diver {
+  position: absolute; left: 50%; border-radius: 50%; translate: -50% -50%;
+}
 .fd-dot {
-  position: relative; z-index: 1; width: 9px; height: 9px; padding: 0;
-  border-radius: 50%; background: #adc0c6; cursor: pointer;
-  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  z-index: 1; width: 9px; height: 9px; padding: 0;
+  background: #adc0c6; cursor: pointer;
+  transition: background 160ms ease, scale 160ms ease;
 }
 .fd-dot::after { position: absolute; inset: -9px; content: ''; } /* bigger tap target */
 .fd-dot[data-read='true'] { background: #6fd6de; }
-.fd-dot:hover { background: #fff; transform: scale(1.25); }
-.fd-dot[aria-current='step'] {
-  width: 17px; height: 17px; background: #d9ffff;
-  box-shadow: 0 0 0 7px rgba(51, 187, 199, 0.42), 0 0 20px 8px rgba(73, 208, 218, 0.35);
-}
+.fd-dot:hover { background: #fff; scale: 1.25; }
+.fd-dot[aria-current='step'] { opacity: 0; }
 .fd-dot-end {
   display: grid; place-items: center; width: 15px; height: 15px;
   background: transparent; color: #adc0c6; font-size: 11px; line-height: 1;
 }
-.fd-dot-end[aria-current='step'] { color: #012330; }
+.fd-dot-end:hover { background: transparent; color: #fff; }
+.fd-dot-end[aria-current='step'] { opacity: 0; }
+/* the glowing diver slides along the line instead of swapping dots */
+.fd-diver {
+  z-index: 2; display: grid; place-items: center; width: 17px; height: 17px; pointer-events: none;
+  background: #d9ffff; color: #012330; font-size: 11px; line-height: 1;
+  box-shadow: 0 0 0 7px rgba(51, 187, 199, 0.42), 0 0 20px 8px rgba(73, 208, 218, 0.35);
+  transition: top 800ms cubic-bezier(0.45, 0.05, 0.2, 1);
+}
 
 /* media */
 .fd-media { grid-column: 2; grid-row: 2; min-width: 0; }
@@ -232,13 +238,43 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.fd-top, .fd-heading, .fd-depth, .fd-media, .fd-panel {
+.fd-root:not(.is-ready) :is(.fd-top, .fd-heading, .fd-depth, .fd-media, .fd-panel) {
   animation: fd-surface-in 620ms both cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.fd-heading { animation-delay: 60ms; }
-.fd-depth { animation-delay: 120ms; }
-.fd-media { animation-delay: 170ms; }
-.fd-panel { animation-delay: 230ms; }
+.fd-root:not(.is-ready) .fd-heading { animation-delay: 60ms; }
+.fd-root:not(.is-ready) .fd-depth { animation-delay: 120ms; }
+.fd-root:not(.is-ready) .fd-media { animation-delay: 170ms; }
+.fd-root:not(.is-ready) .fd-panel { animation-delay: 230ms; }
+
+/* Page-change transition: content leaves upward and the next page rises from below (reverse when going back). */
+.fd-root .fd-out-up { animation: fd-out-up 280ms cubic-bezier(0.4, 0, 1, 1) both; }
+.fd-root .fd-out-down { animation: fd-out-down 280ms cubic-bezier(0.4, 0, 1, 1) both; }
+.fd-root .fd-in-up { animation: fd-in-up 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+.fd-root .fd-in-down { animation: fd-in-down 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+.fd-root .fd-heading:is(.fd-in-up, .fd-in-down) { animation-delay: 40ms; }
+.fd-root .fd-media:is(.fd-in-up, .fd-in-down) { animation-delay: 100ms; }
+.fd-root .fd-panel:is(.fd-in-up, .fd-in-down), .fd-root .fd-ending:is(.fd-in-up, .fd-in-down) { animation-delay: 160ms; }
+@keyframes fd-out-up { to { opacity: 0; transform: translateY(-26px); } }
+@keyframes fd-out-down { to { opacity: 0; transform: translateY(26px); } }
+@keyframes fd-in-up { from { opacity: 0; transform: translateY(44px); } }
+@keyframes fd-in-down { from { opacity: 0; transform: translateY(-44px); } }
+
+/* Ambient water effects (see diving-fx.tsx) */
+/* Caustics: a sparse web of light lines that fades in during the ripple (display/opacity driven by diving-fx.tsx) */
+.fd-caustics {
+  position: fixed; inset: -6%; z-index: 2; display: none; opacity: 0; pointer-events: none;
+  mix-blend-mode: screen; filter: url(#fd-caustics-fx);
+  animation: fd-drift 9s ease-in-out infinite alternate;
+}
+@keyframes fd-drift {
+  from { transform: translate(-1.5%, -1%) scale(1.02); }
+  to { transform: translate(1.5%, 1.2%) scale(1.06); }
+}
+.fd-bubbles { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.fd-bubble {
+  position: absolute; border-radius: 50%; border: 1.5px solid rgba(217, 255, 255, 0.75);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 55%);
+}
 
 @media (max-width: 920px) {
   .fd-reader { width: 100%; padding: 24px 16px 0; }

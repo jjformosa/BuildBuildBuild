@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
+import { useState, useMemo, useRef, useCallback, useEffect, type CSSProperties } from 'react'
 import dynamic from 'next/dynamic'
 import remarkGfm from 'remark-gfm'
 import { signOut } from 'next-auth/react'
@@ -10,6 +10,8 @@ import { CinemaGallery } from '@/components/cinema-gallery'
 import { VideoPlayer } from '@/components/video-player'
 import { AudioPlayer } from '@/components/audio-player'
 import { BookCloseEnding } from '@/components/book-close-ending'
+import { DivingFx, type DivingFxHandle } from '@/components/diving-fx'
+import { SeaReef } from '@/components/sea-reef'
 import { useReadProgressActive } from '@/hooks/use-read-progress-active'
 import { useBackgroundPlaylist } from '@/hooks/use-background-playlist'
 import { resolveSlots } from '@/lib/resolve-slots'
@@ -44,6 +46,8 @@ type Props = {
 }
 
 const FETCH_BATCH = 20
+const OUT_MS = 280 // old page leaving
+const IN_MS = 780 // new page arriving (incl. stagger)
 
 /** Photo that fades in whenever it is (re)mounted — callers key it by src. */
 function FadePhoto({ src, onClick }: { src: string; onClick: () => void }) {
@@ -101,20 +105,68 @@ export function FreedivingReaderClient({
   }, [bookId, initialPages, totalCount])
 
   // ── Navigation state ─────────────────────────────────────────────────────────
-  // activeIndex === pages.length means the ending screen.
+  // activeIndex  = where the diver is (target page). activeIndex === pages.length is the ending.
+  // shownIndex   = which page is actually on screen; it trails activeIndex while a transition runs.
   const [activeIndex, setActiveIndex] = useState(0)
+  const [shownIndex, setShownIndex] = useState(0)
+  const [phase, setPhase] = useState<'idle' | 'out' | 'in'>('idle')
+  const [dir, setDir] = useState<1 | -1>(1)
   const [photoIdx, setPhotoIdx] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
-  const isEnding = allLoaded && pages.length > 0 && activeIndex >= pages.length
-  const page = isEnding ? null : pages[Math.min(activeIndex, pages.length - 1)] ?? null
+  const shownRef = useRef(0)
+  const busyRef = useRef(false)
+  const timersRef = useRef<number[]>([])
+  const fxRef = useRef<DivingFxHandle>(null)
+  // Background sea life: one more kind per like (max 10). Follows the like button on the ending page.
+  const [likes, setLikes] = useState(likeCount)
+  const readerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setReady(true), 1000) // after the entrance animation
+    const timers = timersRef.current
+    return () => {
+      window.clearTimeout(t)
+      timers.forEach((id) => window.clearTimeout(id))
+    }
+  }, [])
+
+  const isEnding = allLoaded && pages.length > 0 && shownIndex >= pages.length
+  const page = isEnding ? null : pages[Math.min(shownIndex, pages.length - 1)] ?? null
   const activePageId = page?._id ?? (isEnding ? pages[pages.length - 1]?._id ?? null : null)
 
   const goTo = useCallback((index: number) => {
+    const from = shownRef.current
+    if (busyRef.current || index === from) return
     setActiveIndex(index)
-    setPhotoIdx(0)
-    setExpanded(false)
+
+    const swap = () => {
+      shownRef.current = index
+      setShownIndex(index)
+      setPhotoIdx(0)
+      setExpanded(false)
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      swap()
+      return
+    }
+
+    busyRef.current = true
+    setDir(index > from ? 1 : -1)
+    setPhase('out')
+    fxRef.current?.pageChanged(Math.abs(index - from))
+    const t1 = window.setTimeout(() => {
+      swap()
+      setPhase('in')
+      const t2 = window.setTimeout(() => {
+        setPhase('idle')
+        busyRef.current = false
+      }, IN_MS)
+      timersRef.current.push(t2)
+    }, OUT_MS)
+    timersRef.current.push(t1)
   }, [])
 
   const readPageIds = useReadProgressActive(bookId, page?._id ?? null)
@@ -141,11 +193,19 @@ export function FreedivingReaderClient({
   // ── Derived display data ─────────────────────────────────────────────────────
   const { title, body } = useMemo(() => {
     if (!page) return { title: '', body: '' }
-    return splitPageHeading(resolveSlots(page.content, viewerNickname, viewerMyNickname), activeIndex + 1)
-  }, [page, activeIndex, viewerNickname, viewerMyNickname])
+    return splitPageHeading(resolveSlots(page.content, viewerNickname, viewerMyNickname), shownIndex + 1)
+  }, [page, shownIndex, viewerNickname, viewerMyNickname])
   const dateText = formatPageDate(page?.happenedAt)
   const photos = useMemo(() => (page?.type === 'carousel' ? page.mediaUrls : []), [page])
   const safePhotoIdx = Math.min(photoIdx, Math.max(photos.length - 1, 0))
+
+  // Water gets darker the deeper the diver is; the ending floats back to the surface.
+  const atEnd = activeIndex >= totalCount
+  const rawDepth = !atEnd && totalCount > 1 ? activeIndex / (totalCount - 1) : 0
+  const depth = 1 - Math.pow(1 - rawDepth, 1.6) // changes quickly at first, then settles
+  // One slot per page plus one for the ending, so dots stay put while pages are still loading.
+  const slotTop = (i: number) => `calc(10px + (100% - 20px) * ${i / Math.max(1, totalCount)})`
+  const tc = phase === 'idle' ? '' : ` fd-${phase}-${dir > 0 ? 'up' : 'down'}`
 
   // ── Keyboard: ↑/↓ pages, ←/→ photos ──────────────────────────────────────────
   useEffect(() => {
@@ -167,8 +227,12 @@ export function FreedivingReaderClient({
   const endingScrollRef = useRef<HTMLElement | null>(null)
 
   return (
-    <div className={`fd-root ${notoSansTC.className}`}>
-      <div className="fd-ambient" aria-hidden />
+    <div
+      className={`fd-root ${notoSansTC.className}${ready ? ' is-ready' : ''}`}
+      style={{ '--fd-depth': depth } as CSSProperties}
+    >
+      <SeaReef count={likes} fixed max={3} gap={[2500, 6000]} />
+      <DivingFx handleRef={fxRef} targetRef={readerRef} rippleAllowed={page?.type !== 'video'} />
 
       {backgroundPlaylist && (
         <div
@@ -179,7 +243,7 @@ export function FreedivingReaderClient({
         </div>
       )}
 
-      <main className="fd-reader">
+      <main ref={readerRef} className="fd-reader">
         <div className="fd-top">
           <button className="fd-brand" type="button" aria-label="離開並登出" onClick={() => setShowExitConfirm(true)}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -205,7 +269,7 @@ export function FreedivingReaderClient({
 
         <div className="fd-grid">
           {!isEnding && (
-            <header className="fd-heading">
+            <header className={`fd-heading${tc}`}>
               <div>
                 <h1>{title}</h1>
                 <div className="fd-meta" aria-label="訓練資訊">
@@ -220,7 +284,7 @@ export function FreedivingReaderClient({
                 </div>
               </div>
               <div className="fd-counter" aria-label="目前頁數">
-                <strong>{activeIndex + 1}</strong><span>/</span><span>{totalCount}</span>
+                <strong>{shownIndex + 1}</strong><span>/</span><span>{totalCount}</span>
               </div>
             </header>
           )}
@@ -235,6 +299,7 @@ export function FreedivingReaderClient({
                   key={p._id}
                   type="button"
                   className="fd-dot"
+                  style={{ top: slotTop(i) }}
                   data-read={readSet.has(p._id)}
                   aria-label={`前往第 ${i + 1} 頁`}
                   aria-current={i === activeIndex ? 'step' : undefined}
@@ -245,18 +310,22 @@ export function FreedivingReaderClient({
                 <button
                   type="button"
                   className="fd-dot fd-dot-end"
+                  style={{ top: slotTop(totalCount) }}
                   aria-label="前往結尾"
-                  aria-current={isEnding ? 'step' : undefined}
+                  aria-current={activeIndex >= pages.length ? 'step' : undefined}
                   onClick={() => goTo(pages.length)}
                 >
                   ★
                 </button>
               )}
+              <span className="fd-diver" style={{ top: slotTop(activeIndex) }} aria-hidden>
+                {atEnd ? '★' : ''}
+              </span>
             </div>
           </nav>
 
           {isEnding ? (
-            <section className="fd-ending" aria-label="結尾">
+            <section className={`fd-ending${tc}`} aria-label="結尾">
               <BookCloseEnding
                 bookId={bookId}
                 lastPageId={pages[pages.length - 1]._id}
@@ -264,6 +333,7 @@ export function FreedivingReaderClient({
                 playOnMount
                 hasLiked={hasLiked}
                 likeCount={likeCount}
+                onLikeChange={setLikes}
                 isEditor={isEditor}
                 editorLetter={editorLetter}
                 creatorName={creatorName}
@@ -275,7 +345,7 @@ export function FreedivingReaderClient({
             </section>
           ) : page ? (
             <>
-              <section className="fd-media" aria-label="Page 媒體">
+              <section className={`fd-media${tc}`} aria-label="Page 媒體">
                 <div className="fd-frame">
                   {photos.length > 0 ? (
                     <>
@@ -316,7 +386,7 @@ export function FreedivingReaderClient({
                 </div>
               </section>
 
-              <aside className={`fd-panel${expanded ? ' is-expanded' : ''}`} aria-label="閱讀內容">
+              <aside className={`fd-panel${expanded ? ' is-expanded' : ''}${tc}`} aria-label="閱讀內容">
                 <span className="fd-handle" aria-hidden />
                 <button
                   className="fd-drawer-toggle"

@@ -1,0 +1,6 @@
+/* Background sea creatures (see sea-reef.tsx). Decorative only. */
+.sr-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sr-layer.is-fixed { position: fixed; }
+.sr-crit { position: absolute; left: 0; will-change: transform; }
+.sr-crit .sr-flip, .sr-crit .sr-bob { display: block; }
+.sr-crit svg { display: block; width: 100%; height: auto; overflow: visible; }

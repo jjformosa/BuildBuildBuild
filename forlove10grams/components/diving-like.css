@@ -1,0 +1,25 @@
+/* Buoy "like" button. Ported from docs/samples/diving-login-like.html. Explicit colours so it
+   looks the same on any surface. */
+.dlk {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 300px;
+  padding: 18px 16px 20px; color: #f2fbfc; font: inherit; cursor: pointer;
+  border: 1px solid #236078; border-radius: 22px; background: rgba(4, 39, 51, .92);
+  transition: border-color .2s, background .2s, opacity .2s;
+}
+.dlk:hover { border-color: #49d0da; }
+.dlk:focus-visible { outline: 2px solid #49d0da; outline-offset: 3px; }
+.dlk[aria-pressed='true'] { border-color: #2b9da9; background: rgba(10, 66, 80, .92); }
+.dlk:disabled { opacity: .6; cursor: not-allowed; }
+.dlk svg { width: 200px; height: 200px; overflow: visible; }
+.dlk strong { margin-top: 4px; font-size: 16px; font-weight: 700; letter-spacing: .06em; }
+.dlk small { font-size: 12px; color: #a8bdc4; }
+
+.dlk-bob { transform-box: fill-box; transform-origin: center; animation: dlk-bob 4.2s ease-in-out infinite; }
+@keyframes dlk-bob { 0%, 100% { transform: translateY(-3px) rotate(-1.2deg); } 50% { transform: translateY(3px) rotate(1.2deg); } }
+.dlk-fin { transform: scale(0); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.3, 1.5, .5, 1); }
+.dlk-fin.is-on { transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dlk-bob { animation: none; }
+  .dlk-fin { transition: none; }
+}

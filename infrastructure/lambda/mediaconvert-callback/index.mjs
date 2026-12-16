@@ -1,4 +1,4 @@
-const CLOUDFRONT_URL = process.env.CLOUDFRONT_URL?.replace(/\/$/, '')
+const CLOUDFRONT_URL = (process.env.CLOUDFRONT_MEDIA_URL || process.env.CLOUDFRONT_URL)?.replace(/\/$/, '')
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '')
 const WEBHOOK_SECRET = process.env.MEDIACONVERT_WEBHOOK_SECRET
 

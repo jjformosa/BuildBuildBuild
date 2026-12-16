@@ -45,7 +45,9 @@ export const handler = async (event) => {
           FileInput: inputFile,
           TimecodeSource: 'ZEROBASED',
           AudioSelectors: { 'Audio Selector 1': { DefaultSelection: 'DEFAULT' } },
-          VideoSelector: {},
+          // Apply MOV/MP4 rotation metadata before encoding HLS. MediaConvert
+          // otherwise discards it and phone videos can play sideways.
+          VideoSelector: { Rotate: 'AUTO' },
         },
       ],
       OutputGroups: [

@@ -26,6 +26,7 @@ export function BookCloseEnding({
   messageCreatorName,
   messageEditorName,
   playOnMount,
+  onLikeChange,
 }: {
   bookId: string
   lastPageId: string
@@ -41,6 +42,8 @@ export function BookCloseEnding({
   messageEditorName?: string | null
   /** Play the closing animation immediately instead of waiting for the last page to scroll into view. */
   playOnMount?: boolean
+  /** Latest like total, e.g. so the reader background can follow it. */
+  onLikeChange?: (count: number) => void
 }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const playedRef = useRef(false)
@@ -124,7 +127,12 @@ export function BookCloseEnding({
         </p>
 
         <div className="flex justify-center">
-          <LikeButton bookId={bookId} initialHasLiked={hasLiked} initialLikeCount={likeCount} />
+          <LikeButton
+            bookId={bookId}
+            initialHasLiked={hasLiked}
+            initialLikeCount={likeCount}
+            onCountChange={onLikeChange}
+          />
         </div>
 
         {canMessage && messageCreatorName && (
