@@ -59,7 +59,7 @@ export function ReaderList({
   return (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-foreground">讀者名單</h3>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
       {loading ? (
         <p className="text-sm text-foreground/50">載入中…</p>
       ) : readers.length === 0 ? (

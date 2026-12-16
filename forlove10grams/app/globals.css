@@ -31,36 +31,39 @@
 }
 
 :root {
+  /* Deep-sea theme (matches the freediving reader). Dark surfaces, cyan brand. */
+  color-scheme: dark;
+
   /* Surfaces */
-  --background: #e9e7f3;
-  --foreground: #1b2a3a;
-  --card: #f4f2fa;
-  --card-foreground: #1b2a3a;
-  --popover: #f4f2fa;
-  --popover-foreground: #1b2a3a;
+  --background: #04283a;
+  --foreground: #f2fbfc;
+  --card: #06303f;
+  --card-foreground: #f2fbfc;
+  --popover: #06303f;
+  --popover-foreground: #f2fbfc;
 
   /* Brand */
-  --primary: #2c5e77;
-  --primary-foreground: #ffffff;
-  --secondary: #d8dbed;
-  --secondary-foreground: #2a3c50;
+  --primary: #49d0da;
+  --primary-foreground: #00232d;
+  --secondary: #0c4457;
+  --secondary-foreground: #e3f4f7;
 
   /* Text hierarchy — explicit values instead of opacity tricks */
-  --muted: #e1dff0;
-  --muted-foreground: #506070;
+  --muted: #0a3a4b;
+  --muted-foreground: #a8bdc4;
 
-  /* Warm rose accent (matches logo handwritten text highlight) */
-  --accent: #c4788a;
-  --accent-foreground: #ffffff;
-  --rose: #c4788a;
+  /* Warm coral accent (hearts, highlights) */
+  --accent: #ff9aa8;
+  --accent-foreground: #3a0f18;
+  --rose: #ff9aa8;
 
   /* Utility */
-  --destructive: #c84b4b;
-  --destructive-foreground: #ffffff;
-  --border: #b8b4d0;
-  --input: #b8b4d0;
-  --ring: #2c5e77;
-  --gold: #b4945a;
+  --destructive: #ff8a80;
+  --destructive-foreground: #3a0b08;
+  --border: #236078;
+  --input: #236078;
+  --ring: #49d0da;
+  --gold: #e8c77a;
   --radius: 0.625rem;
 }
 
@@ -70,6 +73,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    background: linear-gradient(180deg, #0a4358 0%, #04283a 38%, #001721 100%) fixed;
   }
 }
 
@@ -130,7 +134,7 @@
 .ripple-effect {
   position: absolute;
   border-radius: 50%;
-  background: rgba(61, 107, 124, 0.18);
+  background: rgba(73, 208, 218, 0.22);
   pointer-events: none;
   animation: ripple-expand 0.45s ease-out forwards;
 }

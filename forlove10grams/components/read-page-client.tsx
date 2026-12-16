@@ -350,8 +350,6 @@ export function ReadPageClient({
           {!hasMore && pages.length > 0 && (
             <BookCloseEnding
               bookId={bookId}
-              lastPageId={pages[pages.length - 1]._id}
-              scrollContainerRef={scrollContainerRef}
               hasLiked={hasLiked}
               likeCount={likeCount}
               isEditor={isEditor}

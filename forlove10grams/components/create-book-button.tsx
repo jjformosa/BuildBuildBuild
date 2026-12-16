@@ -77,7 +77,7 @@ export function CreateBookButton() {
               </div>
 
               {status === 'error' && (
-                <p className="text-sm text-red-600">{errorMsg}</p>
+                <p className="text-sm text-destructive">{errorMsg}</p>
               )}
 
               <div className="flex gap-2">

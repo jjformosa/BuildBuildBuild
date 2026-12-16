@@ -103,7 +103,7 @@ export function ShareLinkManager({ bookId }: { bookId: string }) {
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-foreground">分享連結</h3>
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
 
       {share.active && !isExpired && share.shareUrl ? (
         <div className="space-y-2">
@@ -144,7 +144,7 @@ export function ShareLinkManager({ bookId }: { bookId: string }) {
         </div>
       ) : share.active && isExpired ? (
         <div className="space-y-2">
-          <p className="text-xs text-amber-600">連結已到期</p>
+          <p className="text-xs text-gold">連結已到期</p>
           <div className="flex gap-2">
             <button
               onClick={handleExtend}

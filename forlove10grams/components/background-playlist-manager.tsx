@@ -61,7 +61,7 @@ export function BackgroundPlaylistManager({
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-foreground">背景歌單</h3>
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
 
       <div className="flex items-center gap-2">
         <input

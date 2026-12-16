@@ -64,7 +64,7 @@ export function Carousel({ urls }: Props) {
               {canPrev && (
                 <button
                   onClick={() => emblaApi?.scrollPrev()}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/85 hover:bg-white shadow text-foreground text-xl leading-none"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-black/55 hover:bg-black/75 shadow text-white text-xl leading-none"
                 >
                   ‹
                 </button>
@@ -72,7 +72,7 @@ export function Carousel({ urls }: Props) {
               {canNext && (
                 <button
                   onClick={() => emblaApi?.scrollNext()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/85 hover:bg-white shadow text-foreground text-xl leading-none"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-black/55 hover:bg-black/75 shadow text-white text-xl leading-none"
                 >
                   ›
                 </button>

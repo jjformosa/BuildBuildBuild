@@ -206,7 +206,7 @@
 /* ending */
 .fd-ending {
   grid-column: 2 / -1; grid-row: 1 / span 2; border-radius: var(--radius);
-  background: var(--fd-ending-bg, #e9e7f3); color: #1b2a3a; overflow: hidden;
+  border: 1px solid var(--line); background: rgba(4, 39, 51, 0.88); color: var(--foam); overflow: hidden;
 }
 
 /* modal sheets */

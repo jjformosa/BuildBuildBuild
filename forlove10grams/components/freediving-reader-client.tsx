@@ -223,9 +223,6 @@ export function FreedivingReaderClient({
     return () => document.removeEventListener('keydown', onKey)
   }, [galleryOpen, showExitConfirm, showPlaylistIntro, allLoaded, pages.length, activeIndex, goTo, photos.length, safePhotoIdx])
 
-  // BookCloseEnding requires a scroll container for its scroll trigger; unused with playOnMount.
-  const endingScrollRef = useRef<HTMLElement | null>(null)
-
   return (
     <div
       className={`fd-root ${notoSansTC.className}${ready ? ' is-ready' : ''}`}
@@ -328,9 +325,6 @@ export function FreedivingReaderClient({
             <section className={`fd-ending${tc}`} aria-label="結尾">
               <BookCloseEnding
                 bookId={bookId}
-                lastPageId={pages[pages.length - 1]._id}
-                scrollContainerRef={endingScrollRef}
-                playOnMount
                 hasLiked={hasLiked}
                 likeCount={likeCount}
                 onLikeChange={setLikes}

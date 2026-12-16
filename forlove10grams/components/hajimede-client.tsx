@@ -42,7 +42,7 @@ export function HajimedeClient({ defaultPlaceholder, callbackUrl }: Props) {
           onChange={(e) => setNickname(e.target.value)}
           placeholder={defaultPlaceholder}
           disabled={isSubmitting}
-          className="rounded-lg border border-foreground/20 bg-white px-4 py-3 text-foreground placeholder:text-foreground/30 focus:border-foreground/40 focus:outline-none focus:ring-1 focus:ring-foreground/20"
+          className="rounded-lg border border-foreground/20 bg-card px-4 py-3 text-foreground placeholder:text-foreground/30 focus:border-foreground/40 focus:outline-none focus:ring-1 focus:ring-foreground/20"
         />
         <p className="text-xs text-foreground/40">
           可以先維持空白，隨時歡迎你修改！
@@ -52,7 +52,7 @@ export function HajimedeClient({ defaultPlaceholder, callbackUrl }: Props) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="self-end rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-80 disabled:opacity-50"
+        className="self-end rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
       >
         {isSubmitting ? '...' : '繼續 →'}
       </button>

@@ -65,7 +65,7 @@ export function CoverImageButton({ bookId, initialCoverImage, availableImages }:
             onClick={() => setIsOpen(false)}
           />
           {/* picker panel */}
-          <div className="fixed right-4 top-16 z-50 w-72 rounded-xl border border-foreground/10 bg-white p-3 shadow-lg">
+          <div className="fixed right-4 top-16 z-50 w-72 rounded-xl border border-foreground/10 bg-card p-3 shadow-lg">
             <p className="mb-2 text-xs font-medium text-foreground/50">選擇封面圖片</p>
             <div className="grid grid-cols-4 gap-1.5 max-h-64 overflow-y-auto">
               {availableImages.map((url) => (

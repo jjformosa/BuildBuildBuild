@@ -88,7 +88,7 @@ export default function CollectionPickerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-lg mx-4" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-lg mx-4" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium text-foreground">加入收藏夾</h2>
           <button onClick={onClose} className="text-foreground/30 hover:text-foreground/60 text-lg leading-none" aria-label="關閉">

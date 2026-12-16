@@ -76,7 +76,7 @@ export default function TagInput({ tags, onAdd, onRemove, disabled }: TagInputPr
                 <button
                   type="button"
                   onClick={() => onRemove(tag)}
-                  className="ml-0.5 text-foreground/40 hover:text-red-400 transition-colors"
+                  className="ml-0.5 text-foreground/40 hover:text-destructive transition-colors"
                   aria-label={`移除 ${tag}`}
                 >
                   ✕
@@ -99,7 +99,7 @@ export default function TagInput({ tags, onAdd, onRemove, disabled }: TagInputPr
             className="w-full rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/15 transition-all disabled:opacity-50"
           />
           {showDropdown && (loading || suggestions.length > 0) && (
-            <ul className="absolute z-[200] mt-1 w-full rounded-lg border border-foreground/10 bg-white shadow-md overflow-hidden">
+            <ul className="absolute z-[200] mt-1 w-full rounded-lg border border-foreground/10 bg-card shadow-md overflow-hidden">
               {loading && (
                 <li className="px-3 py-2 text-xs text-foreground/40">搜尋中…</li>
               )}
