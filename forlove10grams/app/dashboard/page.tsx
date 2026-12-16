@@ -4,8 +4,7 @@ import { dbConnect } from '@/lib/mongoose'
 import Book, { type ShareStatus } from '@/lib/models/book'
 import ReadProgress from '@/lib/models/read-progress'
 import '@/lib/models/user'
-import Image from 'next/image'
-import logo from '@/public/logo.png'
+import { DiveMaskIcon } from '@/components/dive-mask-icon'
 import { CreateBookButton } from '@/components/create-book-button'
 import { QuickCaptureBar } from '@/components/quick-capture-bar'
 import {
@@ -139,10 +138,10 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/90 backdrop-blur-sm px-4 sm:px-8 py-3.5">
         <div className="flex items-center gap-3">
-          <Image src={logo} alt="For Love 10 Grams" width={34} height={34} />
+          <DiveMaskIcon className="h-[34px] w-[34px] text-primary" title="For Love 10 Grams" />
           <div className="hidden sm:block">
-            <p className="text-sm font-semibold text-foreground leading-tight">愛10克</p>
-            <p className="text-[10px] text-muted-foreground leading-tight tracking-wide">親手烘焙 DIY Bakery</p>
+            <p className="text-sm font-semibold text-foreground leading-tight">自由潛水訓練誌</p>
+            <p className="text-[10px] text-muted-foreground leading-tight tracking-wide">FOR LOVE 10 GRAMS</p>
           </div>
         </div>
         <div className="flex items-center gap-3">

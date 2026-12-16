@@ -30,7 +30,7 @@
   border: 1px solid var(--line); border-radius: 22px; background: rgba(4, 39, 51, .9);
   box-shadow: 0 24px 70px rgba(0, 7, 12, .35);
 }
-.dl-glyph { width: 44px; color: var(--cyan); }
+.dl-glyph { display: block; width: 46px; height: 46px; margin: 0 auto; color: var(--cyan); }
 .dl-card h2 { margin: 14px 0 4px; font-size: 19px; font-weight: 700; }
 .dl-sub { margin: 0 0 26px; color: var(--mist); font-size: 13px; }
 .dl-privacy { display: inline-block; margin-top: 22px; color: #7fa0aa; font-size: 12px; text-decoration: underline; }

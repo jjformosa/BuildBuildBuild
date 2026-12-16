@@ -2,11 +2,10 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
-import logo from '@/public/logo.png'
+import { DiveMaskIcon } from '@/components/dive-mask-icon'
 
 gsap.registerPlugin(useGSAP, SplitText)
 
@@ -69,13 +68,7 @@ export function HajimedeAnimator({ defaultPlaceholder, callbackUrl }: Props) {
   return (
     <div ref={containerRef} className="w-full max-w-sm px-6 flex flex-col gap-8">
       <div className="text-center flex flex-col items-center gap-4">
-        <Image
-          className="anim-logo"
-          src={logo}
-          alt="For Love 10 Grams"
-          width={72}
-          height={72}
-        />
+        <DiveMaskIcon className="anim-logo h-[72px] w-[72px] text-primary" title="For Love 10 Grams" />
         <h1 className="anim-title text-2xl font-semibold text-foreground">
           嗨，歡迎你/妳
         </h1>

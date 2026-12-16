@@ -1,11 +1,10 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import logo from '@/public/logo.png'
+import { DiveMaskIcon } from '@/components/dive-mask-icon'
 
 export function BlockedPage({ message }: { message: string }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-6">
-      <Image src={logo} alt="For Love 10 Grams" width={88} height={88} className="opacity-90" />
+      <DiveMaskIcon className="h-[88px] w-[88px] text-primary opacity-90" title="For Love 10 Grams" />
       <p className="text-sm text-foreground/55 text-center">{message}</p>
       <Link
         href="/"

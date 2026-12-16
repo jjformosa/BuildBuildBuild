@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Noto_Sans_TC } from 'next/font/google'
 import { LoginSection } from '@/components/login-section'
 import { SeaReef } from '@/components/sea-reef'
+import { DiveMaskIcon } from '@/components/dive-mask-icon'
 import '@/components/diving-login.css'
 
 const notoSansTC = Noto_Sans_TC({
@@ -45,14 +46,7 @@ export default async function LoginPage({
 
       <div className="dl-side">
         <div className="dl-card">
-          <svg className="dl-glyph" viewBox="0 0 32 24" fill="none" aria-hidden>
-            <path
-              d="M1 5c4-4 8 4 15 0s11 4 15 0M1 12c4-4 8 4 15 0s11 4 15 0M1 19c4-4 8 4 15 0s11 4 15 0"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-          </svg>
+          <DiveMaskIcon className="dl-glyph" />
           <h2>準備下潛</h2>
           <p className="dl-sub">只有受邀的人能閱讀</p>
           <LoginSection redirectTo={redirectTo} />
