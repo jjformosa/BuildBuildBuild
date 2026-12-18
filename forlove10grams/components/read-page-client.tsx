@@ -304,6 +304,7 @@ export function ReadPageClient({
               active={activePageId === page._id || (!activePageId && index === 0)}
               tokenReady={tokenReady}
               nextTitle={nextPage ? chapterTitle(resolveSlots(nextPage.content, viewerNickname, viewerMyNickname), index + 2) : undefined}
+              nextPending={Boolean(nextId) && !nextPage}
               onNext={nextId ? () => { void handleNextChapter(nextId) } : undefined}
             />
           })}
