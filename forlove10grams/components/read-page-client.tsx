@@ -176,15 +176,12 @@ export function ReadPageClient({
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => {
-    const el = scrollContainerRef.current
-    if (!el) return
-    setIsScrollable(el.scrollHeight > el.clientHeight + 4)
-  }, [pages])
-
   // Scroll-aware header: hide on down, show on up, restore after 2s idle
   useEffect(() => {
-    if (!isScrollable) return
+    if (!isScrollable) {
+      queueMicrotask(() => setHeaderHidden(false))
+      return
+    }
     const el = scrollContainerRef.current
     if (!el) return
 

@@ -41,7 +41,10 @@ export function mongoAuthAdapter(clientPromise: Promise<MongoClient>): Adapter {
   return {
     async createUser(data) {
       const { users } = await collections()
-      const user = toDocument(data)
+      // Auth.js passes a UUID `id` for new users; it is not a valid ObjectId,
+      // so drop it and let Mongo generate `_id`.
+      const { id: _ignoredId, ...userData } = data
+      const user: Document = { _id: new ObjectId(), ...userData }
       await users.insertOne(user)
       return fromDocument<AdapterUser>(user as WithId<Document>)
     },
