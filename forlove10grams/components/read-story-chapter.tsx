@@ -91,7 +91,7 @@ export function ReadStoryChapter({ page, chapterNumber, totalCount, content, act
               <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
             </span>
           ) : (
-            <span className={styles.nextTitle}>{nextTitle || `第 ${chapterNumber + 1} 章`} <span aria-hidden="true">↗</span></span>
+            null
           )}
         </button>
       )}
