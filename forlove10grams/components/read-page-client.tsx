@@ -235,7 +235,12 @@ export function ReadPageClient({
         onTogglePlaylist={backgroundPlaylist ? playlist.toggle : undefined}
       />
 
-      <main ref={scrollContainerRef} id="read-scroll-container" className={`${styles.readerMain} flex-1 overflow-y-auto`}>
+      <main
+        ref={scrollContainerRef}
+        id="read-scroll-container"
+        className={`${styles.readerMain} flex-1 overflow-y-auto`}
+        style={{ '--reader-header-offset': headerHidden && isScrollable ? '0px' : '44px' } as React.CSSProperties}
+      >
 
         {/* ── Mobile sticky header (md:hidden) ─────────────────────────────── */}
         <div
