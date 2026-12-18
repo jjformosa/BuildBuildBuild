@@ -20,6 +20,8 @@ type Props = {
   active: boolean
   tokenReady: boolean
   nextTitle?: string
+  /** Next chapter exists but its content has not been fetched yet. */
+  nextPending?: boolean
   onNext?: () => void
 }
 
@@ -30,7 +32,7 @@ function linkedContent(content: string, photoCount: number): string {
   })
 }
 
-export function ReadStoryChapter({ page, chapterNumber, totalCount, content, active, tokenReady, nextTitle, onNext }: Props) {
+export function ReadStoryChapter({ page, chapterNumber, totalCount, content, active, tokenReady, nextTitle, nextPending, onNext }: Props) {
   const [requestedPhoto, setRequestedPhoto] = useState<{ index: number; nonce: number }>()
   const hasMedia = page.mediaUrls.length > 0
   const hasPhotos = page.type === 'carousel' && hasMedia
@@ -81,9 +83,16 @@ export function ReadStoryChapter({ page, chapterNumber, totalCount, content, act
       </article>
 
       {onNext && (
-        <button type="button" className={styles.next} onClick={onNext} aria-label={`閱讀下一章${nextTitle ? `：${nextTitle}` : ''}`}>
+        <button type="button" className={styles.next} onClick={onNext} aria-label={nextPending ? '載入下一章' : `閱讀下一章${nextTitle ? `：${nextTitle}` : ''}`}>
           <span className={styles.nextLabel}>CONTINUE READING / 下一章</span>
-          <span className={styles.nextTitle}>{nextTitle || `第 ${chapterNumber + 1} 章`} <span aria-hidden="true">↗</span></span>
+          {nextPending ? (
+            <span className={`${styles.nextTitle} ${styles.nextPending}`} role="status">
+              還有喔！謝謝你的耐心等待
+              <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+            </span>
+          ) : (
+            <span className={styles.nextTitle}>{nextTitle || `第 ${chapterNumber + 1} 章`} <span aria-hidden="true">↗</span></span>
+          )}
         </button>
       )}
     </div>
